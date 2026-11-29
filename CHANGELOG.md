@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.1.1] - 2026-11-29
+
+### Added
+- Browser tab icon (`shared/favicon.svg`), declared in `index.html`, `Page_1/index.html` and `Page_2/index.html`.
+
+### Changed
+- The version shown in the credits is now 3.1.1.
+
 ## [3.1.0] - 2026-11-07
 
 ### Added

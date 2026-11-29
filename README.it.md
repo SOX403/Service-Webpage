@@ -75,7 +75,7 @@ Nessun sistema è privo di difetti. Questo elenco descrive ciò che è stato imp
 | `index.html` | Pagina principale: barra di navigazione, effetti di sfondo, le due pagine incorporate come frame |
 | `Page_1/`, `Page_2/` | Le due pagine (HTML, CSS, JavaScript, sfondi) |
 | `i18n/` | Selettore di lingua e dizionari italiano / inglese |
-| `shared/` | Script che replica i dati della dashboard in un file (usato solo con il server locale) |
+| `shared/` | Script che replica i dati della dashboard in un file (usato solo con il server locale) e l'icona della scheda del browser |
 | `system-monitor/` | Server locale facoltativo (statistiche, dashboard, file di dati) e script di installazione per Windows |
 | `transition/` | Immagine dell'effetto di cambio pagina |
 
