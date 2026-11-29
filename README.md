@@ -75,7 +75,7 @@ No system is free of defects. This list describes what was implemented, not a gu
 | `index.html` | Main page: navigation bar, background effects, the two pages embedded as frames |
 | `Page_1/`, `Page_2/` | The two pages (HTML, CSS, JavaScript, backgrounds) |
 | `i18n/` | Language router and Italian / English dictionaries |
-| `shared/` | Script that mirrors the dashboard data in a file (used only with the local server) |
+| `shared/` | Script that mirrors the dashboard data in a file (used only with the local server) and the browser tab icon |
 | `system-monitor/` | Optional local server (statistics, dashboard, data files) and its Windows install scripts |
 | `transition/` | Page-change effect image |
 
