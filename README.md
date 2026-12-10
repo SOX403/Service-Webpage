@@ -12,6 +12,7 @@ A customizable start page with a cyber-style interface, made of two pages of lin
 - Italian and English interface; the language follows the one set in the user's browser (English when the browser language is not supported by the project). Placeholder services are named in the interface language.
 - Optional "Nerd Stats" panel (CPU, RAM, GPU, disk) fed by a small local server. It has currently been tested and works on Windows only.
 - Full-screen layout showing seven cards per section.
+- UNYX assistant (round button, bottom right): finds a service by name and filters the cards, explains how to use the dashboard and answers from information built into the project. It runs locally, makes no network requests and never changes or saves your data; changing page happens only after your confirmation. Searching services needs the dashboard opened from the local server (`http://127.0.0.1:8765/`) and is unavailable in edit mode.
 
 ## Quick start
 
@@ -78,6 +79,7 @@ No system is free of defects. This list describes what was implemented, not a gu
 | `shared/` | Script that mirrors the dashboard data in a file (used only with the local server) and the browser tab icon |
 | `system-monitor/` | Optional local server (statistics, dashboard, data files) and its Windows install scripts |
 | `transition/` | Page-change effect image |
+| `chatbot/` | UNYX assistant (script, style, built-in knowledge base, icon); loaded by one line in `index.html` |
 
 ## License
 

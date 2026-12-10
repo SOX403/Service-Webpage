@@ -12,6 +12,7 @@ Start page personalizzabile con interfaccia in stile cyber, composta da due pagi
 - Interfaccia in italiano e in inglese; la lingua segue quella impostata sul browser dell'utente (resta inglese se la lingua del browser non è supportata nel progetto). I servizi segnaposto sono nominati nella lingua dell'interfaccia.
 - Pannello facoltativo "Nerd Stats" (CPU, RAM, GPU, disco) alimentato da un piccolo server locale. Attualmente è stato testato ed è funzionante solo su Windows.
 - Disposizione a schermo intero con sette schede visibili per sezione.
+- Assistente UNYX (pulsante rotondo in basso a destra): trova un servizio dal nome e filtra le schede, spiega come usare la dashboard e risponde con informazioni integrate nel progetto. Funziona in locale, non fa richieste di rete e non modifica né salva i tuoi dati; il cambio pagina avviene solo dopo la tua conferma. La ricerca dei servizi richiede la dashboard aperta dal server locale (`http://127.0.0.1:8765/`) e non è disponibile in modalità modifica.
 
 ## Avvio rapido
 
@@ -78,6 +79,7 @@ Nessun sistema è privo di difetti. Questo elenco descrive ciò che è stato imp
 | `shared/` | Script che replica i dati della dashboard in un file (usato solo con il server locale) e l'icona della scheda del browser |
 | `system-monitor/` | Server locale facoltativo (statistiche, dashboard, file di dati) e script di installazione per Windows |
 | `transition/` | Immagine dell'effetto di cambio pagina |
+| `chatbot/` | Assistente UNYX (script, stile, base di conoscenza integrata, icona); caricato da una riga in `index.html` |
 
 ## Licenza
 
