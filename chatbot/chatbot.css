@@ -1,0 +1,348 @@
+/*
+============================================================
+  SERVICE WEBPAGE - UNYX (assistant) - styles
+  Developed by SOX
+  © 2026
+
+  Licensed under the PolyForm Noncommercial License 1.0.0
+  https://polyformproject.org/licenses/noncommercial/1.0.0
+  Required Notice: Copyright 2026 SOX
+============================================================
+*/
+
+#unyx-root {
+  --unyx-cyan: #00dcff;
+  --unyx-bg: #050f1d;
+  --unyx-size: 56px;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  font-family: Oxanium, Inter, system-ui, sans-serif;
+  color: #e6fbff;
+}
+
+@media (max-width: 460px) {
+  #unyx-root {
+    --unyx-size: 40px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+#unyx-root * {
+  box-sizing: border-box;
+}
+
+/* ---------- round button ---------- */
+
+#unyx-button {
+  position: relative;
+  display: block;
+  width: var(--unyx-size);
+  height: var(--unyx-size);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid var(--unyx-cyan);
+  background: var(--unyx-bg);
+  color: #e8faff;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(0, 220, 255, .5);
+  transition: box-shadow .15s, transform .15s;
+}
+
+#unyx-button:hover {
+  box-shadow: 0 0 20px rgba(0, 220, 255, .75);
+  transform: scale(1.04);
+}
+
+#unyx-button:focus-visible,
+#unyx-root button:focus-visible,
+#unyx-root input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+#unyx-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+#unyx-button .unyx-x {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+#unyx-root.open #unyx-button img {
+  display: none;
+}
+
+#unyx-root.open #unyx-button .unyx-x {
+  display: flex;
+}
+
+/* ---------- panel ---------- */
+
+#unyx-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--unyx-size) + 12px);
+  display: none;
+  flex-direction: column;
+  width: min(340px, calc(100vw - 24px));
+  height: min(420px, calc(100vh - var(--unyx-size) - 48px));
+  border-radius: 20px;
+  border: 1px solid rgba(0, 210, 255, .35);
+  background: rgba(8, 16, 34, .97);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .55), 0 0 24px rgba(0, 210, 255, .12);
+  overflow: hidden;
+  transform-origin: 100% 100%;
+}
+
+#unyx-root.open #unyx-panel {
+  display: flex;
+  animation: unyx-pop .18s ease-out both;
+}
+
+@keyframes unyx-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes unyx-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes unyx-dot {
+  0%, 80%, 100% { opacity: .25; }
+  40% { opacity: 1; }
+}
+
+.unyx-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(0, 210, 255, .18);
+}
+
+.unyx-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #42e6a4;
+  box-shadow: 0 0 8px #42e6a4;
+}
+
+.unyx-title {
+  flex: 1;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .14em;
+}
+
+.unyx-reset {
+  border: 0;
+  background: transparent;
+  color: #9fb8dd;
+  font: 500 11px Oxanium, Inter, system-ui, sans-serif;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.unyx-reset:hover {
+  color: #fff;
+}
+
+/* ---------- messages ---------- */
+
+.unyx-msgs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+.unyx-msg {
+  max-width: 86%;
+  padding: 9px 12px;
+  font: 400 13px/1.45 Oxanium, Inter, system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: unyx-rise .15s ease-out both;
+}
+
+.unyx-msg.bot {
+  align-self: flex-start;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(0, 220, 255, .1);
+  border: 1px solid rgba(0, 210, 255, .2);
+  color: #e6fbff;
+}
+
+.unyx-msg.user {
+  align-self: flex-end;
+  max-width: 82%;
+  border-radius: 14px 14px 4px 14px;
+  background: #00c8ee;
+  color: #04121f;
+  font-weight: 500;
+}
+
+.unyx-typing {
+  align-self: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(0, 220, 255, .1);
+  border: 1px solid rgba(0, 210, 255, .2);
+}
+
+.unyx-typing span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #9eefff;
+  animation: unyx-dot 1s infinite;
+}
+
+.unyx-typing span:nth-child(2) { animation-delay: .15s; }
+.unyx-typing span:nth-child(3) { animation-delay: .3s; }
+
+/* ---------- confirmation card ---------- */
+
+.unyx-confirm {
+  flex: none;
+  margin: 0 14px 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 196, 64, .55);
+  background: rgba(255, 196, 64, .07);
+  font: 400 12px/1.5 Oxanium, Inter, system-ui, sans-serif;
+  color: #ffeccc;
+  animation: unyx-rise .15s ease-out both;
+}
+
+.unyx-confirm-tag {
+  margin-bottom: 6px;
+  font: 700 10px monospace;
+  letter-spacing: .16em;
+  color: #ffc440;
+}
+
+.unyx-confirm-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.unyx-confirm-actions button {
+  flex: 1;
+  height: 32px;
+  border-radius: 16px;
+  font: 700 12px Oxanium, Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.unyx-btn-cancel {
+  border: 1px solid rgba(255, 255, 255, .3);
+  background: transparent;
+  color: #e6fbff;
+}
+
+.unyx-btn-ok {
+  border: 0;
+  background: #00c8ee;
+  color: #04121f;
+}
+
+/* ---------- suggestions ---------- */
+
+.unyx-chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 116px;
+  overflow-y: auto;
+  padding: 0 14px 10px;
+}
+
+.unyx-chip {
+  border: 1px solid rgba(0, 210, 255, .4);
+  background: rgba(0, 220, 255, .08);
+  color: #c9f8ff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: 500 12px Oxanium, Inter, system-ui, sans-serif;
+  cursor: pointer;
+  text-align: left;
+}
+
+.unyx-chip:hover {
+  background: rgba(0, 220, 255, .2);
+}
+
+/* ---------- input ---------- */
+
+.unyx-form {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(0, 210, 255, .18);
+}
+
+.unyx-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 210, 255, .3);
+  background: rgba(4, 10, 24, .8);
+  color: #fff;
+  font: 14px Oxanium, Inter, system-ui, sans-serif;
+  caret-color: var(--unyx-cyan);
+}
+
+.unyx-send {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: #00c8ee;
+  color: #04121f;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #unyx-root.open #unyx-panel,
+  .unyx-msg,
+  .unyx-confirm,
+  .unyx-typing span {
+    animation: none;
+  }
+
+  #unyx-button {
+    transition: none;
+  }
+}
