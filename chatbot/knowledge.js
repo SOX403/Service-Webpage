@@ -40,8 +40,8 @@ window.UNYX_KB = {
         en: ["search", "find", "look for", "looking"]
       },
       text: {
-        it: "Scrivi qui il nome del servizio: filtro subito le schede della pagina in cui ti trovi. Se è nell’altra pagina ti propongo di cambiare pagina, con conferma. Per tornare alla vista completa chiudi la chat o premi «Nuova chat».",
-        en: "Type the name of the service here: I filter the cards of the page you are on right away. If it is on the other page I offer to switch pages, with your confirmation. To go back to the full view, close the chat or press “New chat”."
+        it: "Scrivi qui il nome del servizio: ti mostro subito i risultati in primo piano, anche se si trovano nell’altra pagina, e puoi aprirli da lì. Puoi ripristinare la vista tramite l’apposito pulsante o premendo «Termina chat».",
+        en: "Type the name of the service here: I show the results in the foreground right away, even if they are on the other page, and you can open them from there. You can restore the view with the dedicated button or by pressing “End chat”."
       }
     },
     {
@@ -52,8 +52,8 @@ window.UNYX_KB = {
         en: ["what can you", "help", "how do you work"]
       },
       text: {
-        it: "Cerco i tuoi servizi per nome (filtro le schede e, se serve, ti propongo il cambio pagina con conferma) e rispondo a domande sull’uso della dashboard e sui dati. Non modifico schede, impostazioni, dati o codice.",
-        en: "I look up your services by name (I filter the cards and, if needed, offer to switch pages with your confirmation) and answer questions about using the dashboard and about your data. I never change cards, settings, data or code."
+        it: "Cerco i tuoi servizi per nome (mostro i risultati in primo piano, senza toccare le schede) e rispondo a domande sull’uso della dashboard e sui dati. Non modifico schede, impostazioni, dati o codice.",
+        en: "I look up your services by name (I show the results in the foreground, without touching the cards) and answer questions about using the dashboard and about your data. I never change cards, settings, data or code."
       }
     },
 
