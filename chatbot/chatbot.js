@@ -17,11 +17,12 @@
   - It reads the cards already drawn in the two pages (names only)
     and never touches the saved data, the pages' code or their state
     classes. It cannot change, add, delete, hide or show cards.
-  - Only two actions on the page:
-      1. filter the cards of the current page (temporary, immediate;
-         undone by closing the chat or "New chat");
-      2. change page, ONLY after the user confirms on a card that says
-         what will happen, its effect and how to undo it.
+  - Search results are shown in a layer drawn by the assistant above
+    the dashboard (the cards themselves are never touched); the layer
+    is removed with "Restore view" or "End chat".
+  - The only action on the page is a page change, ONLY after the user
+    confirms on a card that says what will happen, its effect and how
+    to undo it.
   - Text from the user or from the cards is always inserted as text,
     never as HTML.
 ============================================================
@@ -50,7 +51,7 @@
     it: {
       open: "Apri UNYX",
       close: "Chiudi UNYX",
-      newChat: "Nuova chat",
+      endChat: "Termina chat",
       topics: "Argomenti",
       placeholder: "Scrivi qui o scegli un argomento",
       send: "Invia",
@@ -61,15 +62,13 @@
         use: "Usare la dashboard: scegli una domanda. Ti spiego i passaggi, li esegui tu.",
         data: "Dati e informazioni: scegli una domanda."
       },
-      found1: function (n) { return "Trovato: «" + n + "». Ho filtrato le schede."; },
-      foundN: function (c, names) { return "Ho trovato " + c + " servizi: " + names + ". Ho filtrato le schede."; },
-      otherPage: function (names) { return " Nell’altra pagina: " + names + "."; },
-      undoHint: " Per tornare alla vista completa chiudi la chat o premi «Nuova chat».",
-      inOtherPage: function (n, p) { return "«" + n + "» è nella Pagina " + p + "."; },
-      pendWhat: function (p, n) { return "passare alla Pagina " + p + (n ? " e filtrare le schede per «" + n + "»." : "."); },
-      pendEffectFilter: "cambia solo la pagina mostrata e la ricerca. I tuoi dati non cambiano.",
-      pendEffectPlain: "cambia solo la pagina mostrata. I tuoi dati non cambiano.",
-      pendUndo: function (p) { return "usa le frecce ◀ ▶ in basso per tornare alla Pagina " + p + ", e «Nuova chat» per togliere il filtro."; },
+      restore: "Ripristina vista",
+      resultsTitle: function (n) { return "RISULTATI · " + n; },
+      pageTag: function (p) { return "Pagina " + p; },
+      foundCount: function (n) { return n === 1 ? "Ho trovato 1 corrispondenza" : "Ho trovato " + n + " corrispondenze"; },
+      restoreHint: " Puoi ripristinare la vista tramite l’apposito pulsante o premendo «Termina chat».",
+      pendWhat: function (p) { return "passare alla Pagina " + p + "."; },
+      pendEffectPlain: "cambia solo la pagina mostrata. I tuoi dati non vengono modificati.",
       pendUndoPlain: function (p) { return "usa le frecce ◀ ▶ in basso per tornare alla Pagina " + p + "."; },
       confirmTag: "CONFERMA AZIONE",
       lblDo: "Sto per:",
@@ -79,20 +78,18 @@
       confirm: "Conferma",
       cancelled: function (p) { return "Nessuna modifica: resti nella Pagina " + p + "."; },
       switched: function (p) { return "Ora sei nella Pagina " + p + "."; },
-      switchedFiltered: function (p) { return "Ora sei nella Pagina " + p + " e ho filtrato le schede."; },
       switchFail: "Non sono riuscito a cambiare pagina: usa le frecce ◀ ▶ in basso.",
       samePage: function (p) { return "Sei già nella Pagina " + p + "."; },
       editBlock: "Sei in modalità modifica: concludi prima con FISSA, poi cerco i servizi.",
       cannotRead: "Non riesco a leggere le schede da qui. Apri la dashboard da http://127.0.0.1:8765/ per attivare la ricerca. Le risposte sul funzionamento restano disponibili.",
-      noneFound: "Non trovo schede visibili con questo nome.",
+      noneFound: "Non ho trovato nessuna corrispondenza.",
       notFound: function (s) { return "Non è previsto: non ho una risposta pronta per «" + s + "». Posso cercarlo tra i servizi, oppure scegli un argomento."; },
-      searchChip: function (s) { return "Cerca «" + s + "» tra i servizi"; },
-      filteredFor: function (s) { return "Filtro le schede per «" + s + "»."; }
+      searchChip: function (s) { return "Cerca «" + s + "» tra i servizi"; }
     },
     en: {
       open: "Open UNYX",
       close: "Close UNYX",
-      newChat: "New chat",
+      endChat: "End chat",
       topics: "Topics",
       placeholder: "Type here or pick a topic",
       send: "Send",
@@ -103,15 +100,13 @@
         use: "Use the dashboard: pick a question. I explain the steps, you carry them out.",
         data: "Data and information: pick a question."
       },
-      found1: function (n) { return "Found: “" + n + "”. I filtered the cards."; },
-      foundN: function (c, names) { return "I found " + c + " services: " + names + ". I filtered the cards."; },
-      otherPage: function (names) { return " On the other page: " + names + "."; },
-      undoHint: " To go back to the full view, close the chat or press “New chat”.",
-      inOtherPage: function (n, p) { return "“" + n + "” is on Page " + p + "."; },
-      pendWhat: function (p, n) { return "switch to Page " + p + (n ? " and filter the cards for “" + n + "”." : "."); },
-      pendEffectFilter: "only the page shown and the search change. Your data does not change.",
-      pendEffectPlain: "only the page shown changes. Your data does not change.",
-      pendUndo: function (p) { return "use the ◀ ▶ arrows at the bottom to go back to Page " + p + ", and “New chat” to remove the filter."; },
+      restore: "Restore view",
+      resultsTitle: function (n) { return "RESULTS · " + n; },
+      pageTag: function (p) { return "Page " + p; },
+      foundCount: function (n) { return n === 1 ? "I found 1 match" : "I found " + n + " matches"; },
+      restoreHint: " You can restore the view with the dedicated button or by pressing “End chat”.",
+      pendWhat: function (p) { return "switch to Page " + p + "."; },
+      pendEffectPlain: "only the page shown changes. Your data is not modified.",
       pendUndoPlain: function (p) { return "use the ◀ ▶ arrows at the bottom to go back to Page " + p + "."; },
       confirmTag: "CONFIRM ACTION",
       lblDo: "I am about to:",
@@ -121,15 +116,13 @@
       confirm: "Confirm",
       cancelled: function (p) { return "No change: you stay on Page " + p + "."; },
       switched: function (p) { return "You are now on Page " + p + "."; },
-      switchedFiltered: function (p) { return "You are now on Page " + p + " and I filtered the cards."; },
       switchFail: "I could not change page: use the ◀ ▶ arrows at the bottom.",
       samePage: function (p) { return "You are already on Page " + p + "."; },
       editBlock: "You are in edit mode: finish with LOCK first, then I will search the services.",
       cannotRead: "I cannot read the cards from here. Open the dashboard from http://127.0.0.1:8765/ to enable search. Answers about how things work are still available.",
-      noneFound: "I cannot find visible cards with that name.",
+      noneFound: "I did not find any match.",
       notFound: function (s) { return "Not covered: I have no ready answer for “" + s + "”. I can look it up among the services, or pick a topic."; },
-      searchChip: function (s) { return "Search “" + s + "” among services"; },
-      filteredFor: function (s) { return "Filtering the cards for “" + s + "”."; }
+      searchChip: function (s) { return "Search “" + s + "” among services"; }
     }
   };
 
@@ -150,7 +143,7 @@
     msgs: [],
     chips: null,
     pending: null,
-    after: null
+    results: null
   };
 
   var els = {};
@@ -293,11 +286,15 @@
       var heading = wrapper.closest("section.category");
       var title = heading ? heading.querySelector("h2") : null;
 
+      var anchor = wrapper.querySelector("a.service");
+      var icon = anchor ? anchor.querySelector("img") : null;
+
       list.push({
         name: name,
         section: title ? title.textContent.trim() : "",
         page: page,
-        wrapper: wrapper
+        href: anchor ? anchor.href : "",
+        icon: icon ? icon.src : ""
       });
     }
 
@@ -316,61 +313,85 @@
   }
 
   /* =========================================================
-     FILTER (temporary attribute only, never the saved state)
+     RESULTS LAYER (drawn by the assistant; the cards are never touched)
   ========================================================= */
 
-  function ensureFilterStyle(doc) {
-    if (doc.getElementById("unyx-filter-style")) {
-      return;
-    }
-
-    var style = doc.createElement("style");
-
-    style.id = "unyx-filter-style";
-    style.textContent = ".service-wrapper[data-unyx-hide]{display:none !important;}";
-    doc.head.appendChild(style);
+  function safeHref(value) {
+    return /^https?:\/\//i.test(String(value || "")) ? String(value) : "";
   }
 
-  function applyFilter(page, keep) {
-    var doc = docOf(page);
+  function safeIcon(value) {
+    return /^(https?:\/\/|data:image\/)/i.test(String(value || "")) ? String(value) : "";
+  }
 
-    if (!doc) {
-      return;
+  function showResults(list) {
+    var T = tx();
+
+    state.results = list;
+
+    while (els.results.firstChild) {
+      els.results.removeChild(els.results.firstChild);
     }
 
-    ensureFilterStyle(doc);
+    els.results.appendChild(el("div", "unyx-results-title", T.resultsTitle(list.length)));
 
-    var wrappers = doc.querySelectorAll(".service-wrapper");
+    var box = el("div", "unyx-results-list");
 
-    for (var i = 0; i < wrappers.length; i++) {
-      if (keep.indexOf(wrappers[i]) >= 0) {
-        wrappers[i].removeAttribute("data-unyx-hide");
+    list.forEach(function (service) {
+      var href = safeHref(service.href);
+      var row = el(href ? "a" : "div", "unyx-result");
+
+      if (href) {
+        row.href = href;
+        row.target = "_blank";
+        row.rel = "noopener noreferrer";
+      }
+
+      var icon = safeIcon(service.icon);
+
+      if (icon) {
+        var image = el("img", "unyx-result-icon");
+
+        image.src = icon;
+        image.alt = "";
+        image.draggable = false;
+        row.appendChild(image);
       } else {
-        wrappers[i].setAttribute("data-unyx-hide", "1");
+        row.appendChild(el("span", "unyx-result-icon unyx-result-blank"));
       }
-    }
+
+      var text = el("span", "unyx-result-text");
+
+      text.appendChild(el("span", "unyx-result-name", service.name));
+
+      if (service.section) {
+        text.appendChild(el("span", "unyx-result-section", service.section));
+      }
+
+      row.appendChild(text);
+      row.appendChild(el("span", "unyx-result-tag", T.pageTag(service.page)));
+      box.appendChild(row);
+    });
+
+    els.results.appendChild(box);
+    document.documentElement.classList.add("unyx-results-on");
+    els.root.classList.add("has-results");
   }
 
-  function clearFilter() {
-    [1, 2].forEach(function (page) {
-      var doc = docOf(page);
+  function clearResults() {
+    state.results = null;
 
-      if (!doc) {
-        return;
+    if (els.results) {
+      while (els.results.firstChild) {
+        els.results.removeChild(els.results.firstChild);
       }
+    }
 
-      var marked = doc.querySelectorAll("[data-unyx-hide]");
+    document.documentElement.classList.remove("unyx-results-on");
 
-      for (var i = 0; i < marked.length; i++) {
-        marked[i].removeAttribute("data-unyx-hide");
-      }
-
-      var style = doc.getElementById("unyx-filter-style");
-
-      if (style) {
-        style.remove();
-      }
-    });
+    if (els.root) {
+      els.root.classList.remove("has-results");
+    }
   }
 
   /* =========================================================
@@ -469,51 +490,42 @@
     return 0;
   }
 
-  function pendingForPage(page, names) {
+  function pendingForPage(page) {
     var T = tx();
     var from = activePage();
 
     return {
       kind: "page",
       page: page,
-      names: names || [],
-      what: T.pendWhat(page, names && names.length ? names[0] : ""),
-      effect: names && names.length ? T.pendEffectFilter : T.pendEffectPlain,
-      undo: names && names.length ? T.pendUndo(from) : T.pendUndoPlain(from)
+      what: T.pendWhat(page),
+      effect: T.pendEffectPlain,
+      undo: T.pendUndoPlain(from)
     };
   }
 
-  function replyForFound(found, shown) {
+  function replyForFound(found) {
     var T = tx();
-    var page = activePage();
-    var here = found.filter(function (f) { return f.page === page; });
-    var other = found.filter(function (f) { return f.page !== page; });
 
-    if (here.length) {
-      if (isEditMode(page)) {
-        return { text: T.editBlock };
-      }
-
-      var names = here.map(function (f) { return f.name; }).join(", ");
-      var message = here.length === 1 ? T.found1(here[0].name) : T.foundN(here.length, names);
-
-      if (other.length) {
-        message += T.otherPage(other.map(function (f) { return f.name; }).join(", "));
-      }
-
-      return {
-        text: message + T.undoHint,
-        keep: here.map(function (f) { return f.wrapper; }),
-        keepPage: page
-      };
+    /* edit mode on any page: no search and no page change from here */
+    if (isEditMode(1) || isEditMode(2)) {
+      return { text: T.editBlock };
     }
 
-    return {
-      text: T.inOtherPage(other[0].name, other[0].page),
-      pending: pendingForPage(other[0].page, other.filter(function (f) {
-        return f.page === other[0].page;
-      }).map(function (f) { return f.name; }))
-    };
+    var list = found.slice().sort(function (a, b) {
+      return a.page - b.page;
+    });
+
+    var message = T.foundCount(list.length);
+
+    if (list.length === 1) {
+      message += ": «" + list[0].name + "» (" + T.pageTag(list[0].page) + ").";
+    } else {
+      message += ": " + list.map(function (f) {
+        return "«" + f.name + "» (" + T.pageTag(f.page) + ")";
+      }).join(", ") + ".";
+    }
+
+    return { text: message + T.restoreHint, results: list };
   }
 
   function reply(text) {
@@ -524,11 +536,15 @@
     var target = pageIntent(text);
 
     if (target) {
+      if (isEditMode(1) || isEditMode(2)) {
+        return { text: T.editBlock };
+      }
+
       if (target === activePage()) {
         return { text: T.samePage(target) };
       }
 
-      return { text: T.pendWhat(target, ""), pending: pendingForPage(target, []) };
+      return { text: T.pendWhat(target), pending: pendingForPage(target) };
     }
 
     var entry = bestEntry(text);
@@ -538,7 +554,7 @@
 
     /* 2. a service name: immediate search */
     if (found.length && (!entry || wantsSearch || entry.id === "hello")) {
-      return replyForFound(found, text);
+      return replyForFound(found);
     }
 
     /* 3. ready-made answer */
@@ -636,7 +652,7 @@
         var found = services ? matchServices(chip[1], services) : [];
 
         result = found.length
-          ? replyForFound(found, chip[1])
+          ? replyForFound(found)
           : { text: services === null ? T.cannotRead : T.noneFound };
       } else {
         result = reply(clean);
@@ -647,9 +663,10 @@
       state.chips = result.chips || null;
       state.pending = result.pending || null;
 
-      if (result.keep) {
-        clearFilter();
-        applyFilter(result.keepPage, result.keep);
+      if (result.results) {
+        showResults(result.results);
+      } else if (state.results && !result.pending && result.text === T.noneFound) {
+        clearResults();
       }
 
       render();
@@ -682,8 +699,6 @@
       return;
     }
 
-    clearFilter();
-    state.after = { page: pending.page, names: pending.names };
     button.click();
 
     var tries = 0;
@@ -693,36 +708,13 @@
 
       if (activePage() === pending.page) {
         clearInterval(wait);
-
-        setTimeout(function () {
-          var after = state.after;
-
-          state.after = null;
-
-          var filtered = false;
-
-          if (after && after.names.length) {
-            var list = readServices(after.page) || [];
-            var keep = list.filter(function (service) {
-              return after.names.indexOf(service.name) >= 0;
-            }).map(function (service) { return service.wrapper; });
-
-            if (keep.length && !isEditMode(after.page)) {
-              applyFilter(after.page, keep);
-              filtered = true;
-            }
-          }
-
-          push("bot", filtered ? T.switchedFiltered(pending.page) : T.switched(pending.page));
-          render();
-        }, 250);
-
+        push("bot", T.switched(pending.page));
+        render();
         return;
       }
 
       if (tries > 50) {
         clearInterval(wait);
-        state.after = null;
         push("bot", T.switchFail);
         render();
       }
@@ -731,14 +723,20 @@
 
   function resetChat() {
     clearTimeout(timer);
-    clearFilter();
+    clearResults();
     state.typing = false;
     state.menu = "root";
     state.chips = null;
     state.pending = null;
-    state.after = null;
     state.msgs = [{ from: "bot", text: tx().greeting }];
     render();
+  }
+
+  /* "End chat": clears the conversation and the results and closes the panel;
+     the next opening is a new chat */
+  function endChat() {
+    resetChat();
+    setOpen(false);
   }
 
   function setOpen(open) {
@@ -755,7 +753,9 @@
       render();
       els.input.focus();
     } else {
-      clearFilter();
+      /* closing only hides the panel: the conversation and the results stay */
+      state.pending = null;
+      render();
     }
   }
 
@@ -794,7 +794,9 @@
     var T = tx();
 
     els.title.textContent = "UNYX";
-    els.reset.textContent = T.newChat;
+    els.end.textContent = T.endChat;
+    els.restore.textContent = T.restore;
+    els.restore.setAttribute("aria-label", T.restore);
     els.input.placeholder = T.placeholder;
     els.input.setAttribute("aria-label", T.placeholder);
     els.send.setAttribute("aria-label", T.send);
@@ -887,11 +889,15 @@
     head.appendChild(el("div", "unyx-led"));
 
     var title = el("div", "unyx-title", "UNYX");
-    var reset = el("button", "unyx-reset");
 
-    reset.type = "button";
     head.appendChild(title);
-    head.appendChild(reset);
+
+    /* fixed red button above the input row: ends the chat and closes the panel */
+    var endRow = el("div", "unyx-end-row");
+    var end = el("button", "unyx-end");
+
+    end.type = "button";
+    endRow.appendChild(end);
 
     var msgs = el("div", "unyx-msgs");
 
@@ -917,6 +923,7 @@
     panel.appendChild(head);
     panel.appendChild(msgs);
     panel.appendChild(dock);
+    panel.appendChild(endRow);
     panel.appendChild(form);
 
     var button = el("button");
@@ -931,23 +938,38 @@
     image.alt = "";
     image.draggable = false;
 
-    var close = el("span", "unyx-x");
-
-    close.appendChild(svgIcon(["M6 6l12 12", "M18 6L6 18"], 22, 2));
     button.appendChild(image);
-    button.appendChild(close);
+
+    var restore = el("button", "unyx-restore");
+
+    restore.id = "unyx-restore";
+    restore.type = "button";
+
+    var backdrop = el("div");
+
+    backdrop.id = "unyx-backdrop";
+
+    var results = el("div");
+
+    results.id = "unyx-results";
+    results.setAttribute("role", "region");
 
     root.appendChild(panel);
+    root.appendChild(restore);
     root.appendChild(button);
+    document.body.appendChild(backdrop);
+    document.body.appendChild(results);
     document.body.appendChild(root);
 
     els = {
-      root: root, panel: panel, title: title, reset: reset, msgs: msgs,
-      dock: dock, form: form, input: input, send: send, button: button
+      root: root, panel: panel, title: title, end: end, msgs: msgs,
+      dock: dock, form: form, input: input, send: send, button: button,
+      restore: restore, results: results, backdrop: backdrop
     };
 
     button.addEventListener("click", function () { setOpen(!state.open); });
-    reset.addEventListener("click", resetChat);
+    end.addEventListener("click", endChat);
+    restore.addEventListener("click", clearResults);
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -978,11 +1000,80 @@
   }
 
   /* =========================================================
-     KEEP THE FILTER HONEST
+     CLICK OUTSIDE (same behaviour as the settings panel)
   ========================================================= */
 
+  /* distance around the panel and the button that counts as "nearby" */
+  var OUTSIDE_MARGIN = 150;
+
+  var IGNORED = ".service, .custom-scrollbar, .visibility-toggle, .confirm-overlay, .confirm-dialog";
+
+  function outsideClick(event, frame) {
+    /* works only while the panel is open and not in edit mode */
+    if (!state.open || event.isTrusted === false || isEditMode(1) || isEditMode(2)) {
+      return;
+    }
+
+    var target = event.target;
+
+    /* clicks on the assistant itself are handled by its own controls */
+    if (target && target.closest && target.closest("#unyx-root, #unyx-results")) {
+      return;
+    }
+
+    /* do not close when clicking interactive elements of the dashboard */
+    if (target && target.closest && target.closest(IGNORED)) {
+      return;
+    }
+
+    var offsetX = 0;
+    var offsetY = 0;
+
+    if (frame) {
+      var box = frame.getBoundingClientRect();
+
+      offsetX = box.left;
+      offsetY = box.top;
+    }
+
+    var x = event.clientX + offsetX;
+    var y = event.clientY + offsetY;
+
+    var a = els.panel.getBoundingClientRect();
+    var b = els.button.getBoundingClientRect();
+
+    var left = Math.min(a.left, b.left) - OUTSIDE_MARGIN;
+    var right = Math.max(a.right, b.right) + OUTSIDE_MARGIN;
+    var top = Math.min(a.top, b.top) - OUTSIDE_MARGIN;
+    var bottom = Math.max(a.bottom, b.bottom) + OUTSIDE_MARGIN;
+
+    if (x >= left && x <= right && y >= top && y <= bottom) {
+      setOpen(false);
+    }
+  }
+
+  function bindFrame(page) {
+    var frame = frameOf(page);
+    var doc = docOf(page);
+
+    if (!frame || !doc || doc.__unyxBound) {
+      return;
+    }
+
+    doc.__unyxBound = true;
+    doc.addEventListener("click", function (event) { outsideClick(event, frame); }, true);
+
+    /* the results layer is dropped as soon as edit mode starts */
+    new MutationObserver(function () {
+      if (doc.body.classList.contains("edit-mode")) {
+        clearResults();
+      }
+    }).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
   function watch() {
-    /* the filter never survives a page change or the start of edit mode */
+    document.addEventListener("click", function (event) { outsideClick(event, null); }, true);
+
     [1, 2].forEach(function (page) {
       var frame = frameOf(page);
 
@@ -990,28 +1081,8 @@
         return;
       }
 
-      new MutationObserver(function () {
-        if (!state.after) {
-          clearFilter();
-        }
-      }).observe(frame, { attributes: true, attributeFilter: ["class"] });
-
-      function watchBody() {
-        var doc = docOf(page);
-
-        if (!doc) {
-          return;
-        }
-
-        new MutationObserver(function () {
-          if (doc.body.classList.contains("edit-mode")) {
-            clearFilter();
-          }
-        }).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
-      }
-
-      frame.addEventListener("load", watchBody);
-      watchBody();
+      frame.addEventListener("load", function () { bindFrame(page); });
+      bindFrame(page);
     });
   }
 
