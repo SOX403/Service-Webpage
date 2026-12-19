@@ -995,6 +995,11 @@
 
         state.chips = null;
         render();
+
+        /* the results layer is redrawn in the new language */
+        if (state.results) {
+          showResults(state.results);
+        }
       });
     }
   }
