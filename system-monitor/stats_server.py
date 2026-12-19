@@ -638,7 +638,7 @@ WEB_ROOT = os.path.realpath(os.path.dirname(_BASE_DIR))
 
 # The only parts of the project served over HTTP (nothing else: not the
 # system-monitor folder, not the provenance folder, not hidden files).
-_WEB_DIRS = {"Page_1", "Page_2", "i18n", "shared", "transition"}
+_WEB_DIRS = {"Page_1", "Page_2", "chatbot", "i18n", "shared", "transition"}
 _WEB_FILES = {"index.html"}
 
 # Only these file types are served: exports, backups, archives or any other
