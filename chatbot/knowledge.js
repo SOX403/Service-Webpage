@@ -45,6 +45,18 @@ window.UNYX_KB = {
       }
     },
     {
+      id: "restoreview", domain: "find",
+      label: { it: "Come ripristino la vista?", en: "How do I restore the view?" },
+      keys: {
+        it: ["ripristino la vista", "ripristinare la vista", "ripristina la vista", "ripristina vista", "togliere i risultati", "tolgo i risultati", "torno alla vista"],
+        en: ["restore the view", "restore view", "remove the results", "clear the results", "back to the full view"]
+      },
+      text: {
+        it: "Con il pannello aperto premi «Termina chat». Con il pannello chiuso compare accanto a UNYX il pulsante «Ripristina vista». I risultati non toccano le tue schede né i tuoi dati.",
+        en: "With the panel open press “End chat”. With the panel closed the “Restore view” button appears next to UNYX. The results never touch your cards or your data."
+      }
+    },
+    {
       id: "what", domain: "find",
       label: { it: "Cosa puoi fare?", en: "What can you do?" },
       keys: {
