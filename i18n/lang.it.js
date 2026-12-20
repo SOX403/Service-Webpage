@@ -29,6 +29,8 @@
   "settings.fix": "FISSA",
   "settings.nerd": "STATISTICHE PER NERD",
   "settings.language": "LINGUA",
+  "settings.options": "OPZIONI",
+  "settings.chatbot": "CHATBOT",
   "settings.export": "ESPORTA",
   "settings.import": "IMPORTA",
 

@@ -12,7 +12,7 @@ A customizable start page with a cyber-style interface, made of two pages of lin
 - Italian and English interface; the language follows the one set in the user's browser (English when the browser language is not supported by the project). Placeholder services are named in the interface language.
 - Optional "Nerd Stats" panel (CPU, RAM, GPU, disk) fed by a small local server. It has currently been tested and works on Windows only.
 - Full-screen layout showing seven cards per section.
-- UNYX assistant (round button, bottom right; on page 2 slightly raised so it does not cover the section subtitles): a personal assistant that helps you use the dashboard and find your services. It finds a service by name and shows the matches inside the chat, explains how to use the dashboard and answers from information built into the project. While the results are open, the dashboard behind is dimmed and cannot be used; the view is restored with a dedicated button or with "End chat", and any page change or other dashboard action closes the results. Opening UNYX closes the settings menu. Its own code makes no network requests and never changes or saves your data and cards; the only thing it keeps, in the browser, is the position of its button. In edit mode the button can be dragged elsewhere: the new position is kept when you confirm the end of the editing and discarded when you cancel, and each page keeps its own position. Changing page happens only after your confirmation. Searching services needs the dashboard opened from a local web server (for example `http://127.0.0.1:8765/`): the two pages are embedded as frames, and the browser allows UNYX to read their cards only when everything is loaded from the same `http` address. Opened from a file (`file://`) the browser blocks that reading, so UNYX can only answer questions about how the dashboard works. Search is unavailable in edit mode.
+- ASTREON assistant (round button, bottom right; on page 2 slightly raised so it does not cover the section subtitles): a personal assistant that helps you use the dashboard and find your services. It finds a service by name, also from a part of the name or from a few letters, ignoring capital letters and spaces, and even with a typing slip (it then points the slip out); results of page 2 take the colour of their column; the matches appear inside the chat, and those on the page you are looking at are also highlighted on the dashboard, while for the other page a button leads there after your confirmation. The dashboard stays fully usable: the highlight disappears with any click on it or a page change. ASTREON also explains how to use the dashboard and answers from information built into the project. Opening it closes the settings menu and the credits window; in edit mode it cannot be opened, but its button can be dragged elsewhere (the new position is kept when you confirm the end of the editing and discarded when you cancel; each page keeps its own). When the page changes the chat closes keeping its history, the button disappears during the transition and, if the chat was open, it opens again on arrival. It can be switched off with the "CHATBOT" switch under **Settings > Options**, or by asking it; it can also turn "Nerd Stats" on or off, always after your confirmation. The chat panel can be moved by holding and dragging its header, and made taller or shorter by dragging the grip line in the header (down to a bar-only strip); the highlighted results stay visible this way. It tolerates typing slips in whole sentences, replies in short, natural phrasing and occasionally adds a fitting emoji, never the same one twice in a row. Its suggestions appear only when useful, four at a time. Its own code makes no network requests and never changes or saves your data and cards; it keeps, in the browser, only the position of its button and the on/off choice (the position and size of the chat panel are not saved: they return to the default when you press End chat). Besides changing page, the only actions it can carry out are those two switches. Changing page happens only after your confirmation. Searching services needs the dashboard opened from a local web server (for example `http://127.0.0.1:8765/`): the two pages are embedded as frames, and the browser allows ASTREON to read their cards only when everything is loaded from the same `http` address. Opened from a file (`file://`) the browser blocks that reading, so ASTREON can only answer questions about how the dashboard works. Search is unavailable in edit mode.
 
 ## Quick start
 
@@ -25,7 +25,7 @@ No installation is required. The page also works from a local web server, but th
 ## Your data
 
 - Everything you add lives in your browser profile (IndexedDB database `ServiceWebpageDB`). Clearing site data deletes it.
-- **Export regularly** (Settings > Export). The export file is the only copy outside the browser. Exports and backups contain your service list: do not publish them. The `.gitignore` of this repository already excludes `service-webpage-page*.json` and `backup-*.json`.
+- **Export regularly** (Settings > Options > Export). The export file is the only copy outside the browser. Exports and backups contain your service list: do not publish them. The `.gitignore` of this repository already excludes `service-webpage-page*.json` and `backup-*.json`.
 - Accepted URLs are `http`, `https` or relative addresses; icons are `http`, `https`, local images (relative path) or embedded images. Other schemes are refused when adding, editing and importing.
 
 ## Data in a file (optional, with the local server)
@@ -38,7 +38,7 @@ When the dashboard is opened from the local server (`http://127.0.0.1:8765/`, th
 - if the server cannot be reached, a notice appears and the changes stay in the browser until it is back; the server never replaces existing data with an empty state; a browser with no synchronisation history (for example after its site data was cleared) writes nothing until it has read the file, and the server refuses writes made on an outdated revision (409), so an emptied browser or an old tab cannot overwrite newer data;
 - if another tab or browser has changed the file in the meantime, a notice asks you to reload the page; the previous content of a browser that had to be replaced by the file is kept in the browser under `<page>_unsyncedBackup`;
 - the data folder must not be inside the dashboard folder (the server refuses to start);
-- the browser stores a separate database for each address: the first time you use `http://127.0.0.1:8765/`, import your export once (Settings > Import).
+- the browser stores a separate database for each address: the first time you use `http://127.0.0.1:8765/`, import your export once (Settings > Options > Import).
 
 Install the server with `system-monitor/install-stats.bat` (Windows, Python 3) and set `http://127.0.0.1:8765/` as the browser's home or start page. Opened from a file (`file://`) the dashboard works as before, with the data in the browser only. Saving to files has been tested on Windows (and, with the Windows-specific parts simulated, in a Linux test environment); it is not verified on other systems, where the server can be started manually with `python system-monitor/stats_server.py`. The data files contain your service list: keep them outside the repository.
 
@@ -54,7 +54,7 @@ The panel reads `http://127.0.0.1:8765/stats`, served by `system-monitor/stats_s
 
 The project has no analytics and sends no data to the author. The browser, however, contacts Google for two things:
 
-- fonts (Orbitron, Oxanium) loaded from Google Fonts;
+- fonts (Orbitron, Oxanium) loaded from Google Fonts (the request reveals your IP address to Google);
 - service icons, when they use the Google favicon service (`google.com/s2/favicons`), which reveals the domain of each service to Google.
 
 Replace those icons with local images and self-host the fonts to avoid these requests.
@@ -79,7 +79,7 @@ No system is free of defects. This list describes what was implemented, not a gu
 | `shared/` | Script that mirrors the dashboard data in a file (used only with the local server) and the browser tab icon |
 | `system-monitor/` | Optional local server (statistics, dashboard, data files) and its Windows install scripts |
 | `transition/` | Page-change effect image |
-| `chatbot/` | UNYX assistant (script, style, built-in knowledge base, icon); loaded by one line in `index.html` |
+| `chatbot/` | ASTREON assistant (script, style, built-in knowledge base, icon); loaded by one line in `index.html` |
 
 ## License
 
@@ -88,7 +88,7 @@ Third-party components and image terms: see [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## AI-assisted development
 
-Developed with the assistance of AI tools on the author's directions. The page backgrounds and the transition image were created with AI tools (see `THIRD_PARTY.md`).
+Developed with the assistance of AI tools on the author's directions. The page backgrounds, the transition image and the assistant's picture were created with AI tools (see `THIRD_PARTY.md`).
 
 ## Disclaimer
 
@@ -97,6 +97,7 @@ Developed with the assistance of AI tools on the author's directions. The page b
 - The author is not responsible for uses of the software that are unlawful or contrary to the license, nor for modified versions or derivative works distributed by third parties.
 - The user is responsible for the content they add (names, addresses, icons) and for complying with applicable laws and with the terms of the services they link.
 - Names, logos and trademarks of third parties belong to their owners; no affiliation or endorsement is implied.
+- ASTREON is the name given to this project's assistant; it is a creative name and no meaning is claimed for it. The project is not affiliated with, endorsed by or connected to any company, product or trademark that has a similar name, and no rights over such names are claimed.
 - Images generated with AI tools may resemble existing works. The author gives no assurance that they do not infringe third-party rights, and anyone who reuses them does so at their own risk.
 
 ## Contributing

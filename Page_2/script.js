@@ -48,7 +48,7 @@ document.addEventListener(
 
 const PROJECT_AUTHOR = "SOX";
 const PROJECT_NAME = "Service Webpage";
-const PROJECT_VERSION = "3.1.1";
+const PROJECT_VERSION = "3.2.0";
 const PROJECT_YEAR = "2026";
 const PROJECT_ID = "SOX-SERVICE-WEBPAGE-2026";
 
@@ -2578,6 +2578,16 @@ if (settingsCredits) {
    SETTINGS PANEL
 ========================= */
 
+/* OPTIONS submenu: language, export | import, nerd stats, chatbot */
+function setOptionsOpen(open) {
+  const zone = document.getElementById("settings-options-zone");
+
+  if (!settingsCard || !zone) return;
+
+  settingsCard.classList.toggle("options-open", open);
+  zone.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
 function openSettingsCard() {
   if (!settingsCard) return;
 
@@ -2593,6 +2603,7 @@ function openSettingsCard() {
 function closeSettingsCard() {
   if (!settingsCard) return;
 
+  setOptionsOpen(false);
   settingsCard.classList.remove("open");
   settingsCard.setAttribute("aria-hidden", "true");
 
@@ -3050,6 +3061,18 @@ function importIsSafeName(value) {
   );
 }
 
+/* True when the browser would read a scheme in the value. Browsers drop the
+   leading control characters and spaces, and every tab and line break, before
+   looking for the scheme, so the same cleaning is applied here (otherwise
+   " javascript:..." or "java<TAB>script:..." would pass as scheme-less). */
+function importHasScheme(value) {
+  const probe = String(value)
+    .replace(/^[\u0000-\u0020]+/, "")
+    .replace(/[\t\n\r]/g, "");
+
+  return /^[a-z][a-z0-9+.\-]*:/i.test(probe);
+}
+
 function importParseUrl(value) {
   if (
     typeof value !== "string" ||
@@ -3081,7 +3104,7 @@ function importIsValidUrl(value) {
     return false;
   }
 
-  if (/^[a-z][a-z0-9+.\-]*:/i.test(value)) {
+  if (importHasScheme(value)) {
     return importParseUrl(value) !== null;
   }
 
@@ -3111,7 +3134,7 @@ function importIsValidIcon(value) {
 
   if (/^data:image\//i.test(value)) return true;
 
-  if (/^[a-z][a-z0-9+.\-]*:/i.test(value)) {
+  if (importHasScheme(value)) {
     return importParseUrl(value) !== null;
   }
 
@@ -4268,6 +4291,71 @@ if (settingsMainZone) {
     }
   });
 }
+
+/* =========================
+   OPTIONS SUBMENU
+========================= */
+
+const settingsOptionsZone = document.getElementById("settings-options-zone");
+
+if (settingsOptionsZone) {
+  settingsOptionsZone.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    setOptionsOpen(!settingsCard.classList.contains("options-open"));
+  });
+}
+
+
+/* =========================
+   CHATBOT SWITCH
+   The assistant (chatbot/ folder) reads the same browser setting; when it
+   is off its button is not shown.
+========================= */
+
+(function () {
+  /* one-time move of the settings saved under the former name of the assistant */
+  try {
+    ["enabled", "buttonPosition"].forEach(function (name) {
+      var old = localStorage.getItem("unyx." + name);
+      if (old !== null) {
+        if (localStorage.getItem("astreon." + name) === null) localStorage.setItem("astreon." + name, old);
+        localStorage.removeItem("unyx." + name);
+      }
+    });
+  } catch (e) {}
+})();
+const STORAGE_CHATBOT = "astreon.enabled";
+const chatbotToggle = document.getElementById("settings-chatbot-toggle");
+
+function chatbotEnabled() {
+  try {
+    return localStorage.getItem(STORAGE_CHATBOT) !== "0";
+  } catch (error) {
+    return true;
+  }
+}
+
+if (chatbotToggle) {
+  chatbotToggle.checked = chatbotEnabled();
+
+  chatbotToggle.addEventListener("change", () => {
+    try {
+      localStorage.setItem(STORAGE_CHATBOT, chatbotToggle.checked ? "1" : "0");
+    } catch (error) {
+      /* the setting simply is not kept */
+    }
+  });
+
+  /* the other page (or another tab) changed it */
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_CHATBOT) {
+      chatbotToggle.checked = chatbotEnabled();
+    }
+  });
+}
+
 
 /* =========================
    CLOSE MENU ON EMPTY-SPACE CLICK

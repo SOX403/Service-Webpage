@@ -27,6 +27,8 @@
   "settings.fix": "LOCK",
   "settings.nerd": "NERD STATS",
   "settings.language": "LANGUAGE",
+  "settings.options": "OPTIONS",
+  "settings.chatbot": "CHATBOT",
   "settings.export": "EXPORT",
   "settings.import": "IMPORT",
 

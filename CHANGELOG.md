@@ -4,6 +4,22 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.2.0] - 2026-12-20
+
+### Added
+- ASTREON assistant (`chatbot/`): round button on both pages with a chat that finds services by name (partial names, letters, typing slips), highlights them on the dashboard, explains how to use the dashboard and, after confirmation, changes page or switches "Nerd Stats" and the assistant itself on or off. It makes no network requests and keeps in the browser only the position of its button and the on/off choice.
+- "CHATBOT" switch under Settings > Options on both pages.
+- The chat panel can be moved by dragging its header and resized by dragging the grip line (down to a bar-only strip); the layout is not saved.
+- The local server (`system-monitor/stats_server.py`) also serves the `chatbot/` folder.
+- Assistant picture (`chatbot/astreon.png`) listed in `THIRD_PARTY.md`; non-affiliation note on the assistant's name in the README files.
+
+### Changed
+- README files describe the assistant and state that the Google requests reveal the IP address.
+- The version shown in the credits is now 3.2.0.
+
+### Security
+- URLs and icons with leading spaces, control characters or tabs/line breaks inside the scheme (for example `" javascript:..."`) are now recognised as having a scheme and refused by the import and by the service form, as the browser does when it reads the link.
+
 ## [3.1.1] - 2026-11-29
 
 ### Added

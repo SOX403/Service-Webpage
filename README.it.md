@@ -12,7 +12,7 @@ Start page personalizzabile con interfaccia in stile cyber, composta da due pagi
 - Interfaccia in italiano e in inglese; la lingua segue quella impostata sul browser dell'utente (resta inglese se la lingua del browser non è supportata nel progetto). I servizi segnaposto sono nominati nella lingua dell'interfaccia.
 - Pannello facoltativo "Nerd Stats" (CPU, RAM, GPU, disco) alimentato da un piccolo server locale. Attualmente è stato testato ed è funzionante solo su Windows.
 - Disposizione a schermo intero con sette schede visibili per sezione.
-- Assistente UNYX (pulsante rotondo in basso a destra; nella pagina 2 è leggermente rialzato per non coprire i sottotitoli delle sezioni): un assistente personale che ti aiuta a usare la dashboard e a trovare i tuoi servizi. Trova un servizio dal nome e mostra le corrispondenze dentro la chat, spiega come usare la dashboard e risponde con informazioni integrate nel progetto. Finché i risultati sono aperti, la dashboard sullo sfondo è oscurata e non è utilizzabile; la vista si ripristina con un apposito pulsante o con «Termina chat», e ogni cambio pagina o altra azione sulla dashboard chiude i risultati. Aprire UNYX chiude il menu delle impostazioni. Il suo codice non fa richieste di rete e non modifica né salva i tuoi dati e le tue schede; l'unica cosa che conserva, nel browser, è la posizione del suo pulsante. In modalità modifica il pulsante si può trascinare altrove: la nuova posizione resta quando confermi la fine della modifica e viene scartata se annulli, e ogni pagina conserva la propria posizione. Il cambio pagina avviene solo dopo la tua conferma. La ricerca dei servizi richiede la dashboard aperta da un server web locale (ad esempio `http://127.0.0.1:8765/`): le due pagine sono incorporate come frame e il browser permette a UNYX di leggerne le schede solo quando tutto è caricato dallo stesso indirizzo `http`. Aperta da file (`file://`) il browser blocca questa lettura, quindi UNYX può rispondere solo alle domande su come funziona la dashboard. La ricerca non è disponibile in modalità modifica.
+- Assistente ASTREON (pulsante rotondo in basso a destra; nella pagina 2 è leggermente rialzato per non coprire i sottotitoli delle sezioni): un assistente personale che ti aiuta a usare la dashboard e a trovare i tuoi servizi. Trova un servizio dal nome, anche da una parte del nome o da poche lettere, senza distinguere maiuscole e spazi, e anche con un errore di battitura (in quel caso lo fa notare); i risultati della pagina 2 prendono il colore della loro colonna; le corrispondenze compaiono dentro la chat e quelle della pagina che stai guardando sono evidenziate anche sulla dashboard, mentre per l'altra pagina un pulsante porta lì dopo la tua conferma. La dashboard resta pienamente utilizzabile: l'evidenziazione sparisce con qualsiasi clic su di essa o con il cambio pagina. ASTREON spiega anche come usare la dashboard e risponde con informazioni integrate nel progetto. Aprirlo chiude il menu delle impostazioni e la finestra dei credits; in modalità modifica non si apre, ma il suo pulsante si può trascinare altrove (la nuova posizione resta quando confermi la fine della modifica e viene scartata se annulli; ogni pagina conserva la propria). Quando la pagina cambia la chat si chiude mantenendo la cronologia, il pulsante scompare durante la transizione e, se la chat era aperta, si riapre all'arrivo. Si può spegnere con l'interruttore «CHATBOT» in **Impostazioni > Opzioni**, oppure chiedendoglielo; può anche accendere o spegnere «Nerd Stats», sempre dopo la tua conferma. Il pannello della chat si sposta tenendo premuta e trascinando l'intestazione, e si alza o si abbassa trascinando la linea di presa nell'intestazione (fino alla sola barra); così i risultati evidenziati restano visibili. Tollera gli errori di battitura anche in frasi intere, risponde in modo breve e naturale e ogni tanto aggiunge un'emoji adatta, mai la stessa due volte di fila. I suggerimenti compaiono solo quando servono, quattro per volta. Il suo codice non fa richieste di rete e non modifica né salva i tuoi dati e le tue schede; conserva, nel browser, solo la posizione del suo pulsante e la scelta acceso/spento (posizione e dimensione del pannello della chat non sono salvate: tornano predefinite quando premi Termina chat). Oltre al cambio pagina, le uniche azioni che può eseguire sono questi due interruttori. Il cambio pagina avviene solo dopo la tua conferma. La ricerca dei servizi richiede la dashboard aperta da un server web locale (ad esempio `http://127.0.0.1:8765/`): le due pagine sono incorporate come frame e il browser permette a ASTREON di leggerne le schede solo quando tutto è caricato dallo stesso indirizzo `http`. Aperta da file (`file://`) il browser blocca questa lettura, quindi ASTREON può rispondere solo alle domande su come funziona la dashboard. La ricerca non è disponibile in modalità modifica.
 
 ## Avvio rapido
 
@@ -25,7 +25,7 @@ Non serve alcuna installazione. La pagina funziona anche da un server web locale
 ## I tuoi dati
 
 - Tutto ciò che aggiungi resta nel profilo del browser (database IndexedDB `ServiceWebpageDB`). Cancellare i dati del sito li elimina.
-- **Esporta con regolarità** (Impostazioni > Esporta). Il file di esportazione è l'unica copia fuori dal browser. Esportazioni e backup contengono l'elenco dei tuoi servizi: non pubblicarli. Il `.gitignore` di questo repository esclude già `service-webpage-page*.json` e `backup-*.json`.
+- **Esporta con regolarità** (Impostazioni > Opzioni > Esporta). Il file di esportazione è l'unica copia fuori dal browser. Esportazioni e backup contengono l'elenco dei tuoi servizi: non pubblicarli. Il `.gitignore` di questo repository esclude già `service-webpage-page*.json` e `backup-*.json`.
 - Gli URL ammessi sono `http`, `https` o indirizzi relativi; le icone sono `http`, `https`, immagini locali (percorso relativo) o immagini incorporate. Gli altri schemi vengono rifiutati in aggiunta, modifica e importazione.
 
 ## Dati in un file (facoltativo, con il server locale)
@@ -38,7 +38,7 @@ Quando la dashboard è aperta dal server locale (`http://127.0.0.1:8765/`, lo st
 - se il server non è raggiungibile compare un avviso e le modifiche restano nel browser finché non torna disponibile; il server non sostituisce mai dati esistenti con uno stato vuoto; un browser senza storia di sincronizzazione (ad esempio dopo la cancellazione dei dati del sito) non scrive nulla finché non ha letto il file, e il server rifiuta le scritture basate su una revisione superata (409): un browser svuotato o una scheda vecchia non possono sovrascrivere dati più recenti;
 - se un'altra scheda o un altro browser ha modificato il file nel frattempo, un avviso chiede di ricaricare la pagina; il contenuto precedente di un browser che ha dovuto essere sostituito dal file resta nel browser sotto `<pagina>_unsyncedBackup`;
 - la cartella dei dati non deve trovarsi dentro la cartella della dashboard (il server non si avvia);
-- il browser conserva un database separato per ogni indirizzo: la prima volta che usi `http://127.0.0.1:8765/`, importa una volta il tuo export (Impostazioni > Importa).
+- il browser conserva un database separato per ogni indirizzo: la prima volta che usi `http://127.0.0.1:8765/`, importa una volta il tuo export (Impostazioni > Opzioni > Importa).
 
 Installa il server con `system-monitor/install-stats.bat` (Windows, Python 3) e imposta `http://127.0.0.1:8765/` come pagina iniziale del browser. Aperta da file (`file://`) la dashboard funziona come prima, con i dati solo nel browser. Il salvataggio su file è stato provato su Windows (e, con le parti specifiche di Windows simulate, in un ambiente di test Linux); su altri sistemi non è verificato e il server si può avviare a mano con `python system-monitor/stats_server.py`. I file di dati contengono il tuo elenco di servizi: tienili fuori dal repository.
 
@@ -54,7 +54,7 @@ Il pannello legge `http://127.0.0.1:8765/stats`, servito da `system-monitor/stat
 
 Il progetto non ha strumenti di analisi e non invia dati all'autore. Il browser contatta però Google per due motivi:
 
-- i caratteri (Orbitron, Oxanium) caricati da Google Fonts;
+- i caratteri (Orbitron, Oxanium) caricati da Google Fonts (la richiesta rivela il tuo indirizzo IP a Google);
 - le icone dei servizi, quando usano il servizio favicon di Google (`google.com/s2/favicons`), che rivela a Google il dominio di ciascun servizio.
 
 Sostituisci quelle icone con immagini locali e ospita i caratteri in locale, per evitare queste richieste.
@@ -79,7 +79,7 @@ Nessun sistema è privo di difetti. Questo elenco descrive ciò che è stato imp
 | `shared/` | Script che replica i dati della dashboard in un file (usato solo con il server locale) e l'icona della scheda del browser |
 | `system-monitor/` | Server locale facoltativo (statistiche, dashboard, file di dati) e script di installazione per Windows |
 | `transition/` | Immagine dell'effetto di cambio pagina |
-| `chatbot/` | Assistente UNYX (script, stile, base di conoscenza integrata, icona); caricato da una riga in `index.html` |
+| `chatbot/` | Assistente ASTREON (script, stile, base di conoscenza integrata, icona); caricato da una riga in `index.html` |
 
 ## Licenza
 
@@ -88,7 +88,7 @@ Componenti di terzi e termini delle immagini: vedi [THIRD_PARTY.md](THIRD_PARTY.
 
 ## Sviluppo assistito da IA
 
-Sviluppato con l'assistenza di strumenti di IA su indicazioni dell'autore. Gli sfondi delle pagine e l'immagine di transizione sono stati creati con strumenti di IA (vedi `THIRD_PARTY.md`).
+Sviluppato con l'assistenza di strumenti di IA su indicazioni dell'autore. Gli sfondi delle pagine, l'immagine di transizione e l'immagine dell'assistente sono stati creati con strumenti di IA (vedi `THIRD_PARTY.md`).
 
 ## Esclusione di responsabilità
 
@@ -97,6 +97,7 @@ Sviluppato con l'assistenza di strumenti di IA su indicazioni dell'autore. Gli s
 - L'autore non risponde di usi del software illeciti o contrari alla licenza, né di versioni modificate o opere derivate diffuse da terzi.
 - L'utente è responsabile dei contenuti che inserisce (nomi, indirizzi, icone), del rispetto delle leggi applicabili e dei termini dei servizi a cui rimanda.
 - Nomi, loghi e marchi di terzi appartengono ai rispettivi titolari; non si intende alcuna affiliazione o approvazione.
+- ASTREON è il nome dato all'assistente di questo progetto; è un nome creativo e non gli si attribuisce alcun significato. Il progetto non è affiliato, approvato né collegato ad alcuna azienda, prodotto o marchio con un nome simile, e non si rivendica alcun diritto su tali nomi.
 - Le immagini generate con strumenti di IA possono somigliare a opere esistenti. L'autore non assicura che non violino diritti di terzi e chi le riutilizza lo fa a proprio rischio.
 
 ## Contributi
