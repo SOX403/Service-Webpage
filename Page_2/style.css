@@ -375,15 +375,21 @@ body {
     background-image:
         linear-gradient(rgba(120, 220, 255, .12), rgba(120, 220, 255, .12)),
         linear-gradient(rgba(120, 220, 255, .12), rgba(120, 220, 255, .12)),
+        linear-gradient(rgba(120, 220, 255, .12), rgba(120, 220, 255, .12)),
+        linear-gradient(rgba(120, 220, 255, .12), rgba(120, 220, 255, .12)),
         linear-gradient(rgba(120, 220, 255, .12), rgba(120, 220, 255, .12));
     background-position:
         16px 44px,
         16px 83px,
-        16px 122px;
+        16px 122px,
+        16px 161px,
+        16px 200px;
     background-size:
         calc(100% - 32px) 1px,
-        calc(100% - 32px) 1px,
-        calc(100% - 32px) 1px;
+        0 0,
+        0 0,
+        0 0,
+        0 0;
     background-repeat: no-repeat;
 
     border: 1px solid rgba(120, 220, 255, .22);
@@ -3239,4 +3245,74 @@ html:not(.using-keyboard) .settings-button *:focus-visible {
 .enhance-toggle input:focus-visible + .enhance-track {
     outline: 1px solid rgba(120, 220, 255, .8);
     outline-offset: 2px;
+}
+
+/* =========================================================
+   SETTINGS PANEL: OPTIONS submenu (language, export | import, nerd stats, chatbot)
+   Same rows, spacing and lines as the rest of the panel; the group opens
+   in place and the panel grows.
+========================================================= */
+
+.settings-options-zone {
+    gap: 8px;
+}
+
+.settings-options-chevron {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .6;
+    transition: transform .2s ease;
+}
+
+.settings-card.options-open .settings-options-chevron {
+    transform: rotate(180deg);
+}
+
+.settings-options-group {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 27px;
+}
+
+.settings-card.options-open .settings-options-group {
+    display: flex;
+}
+
+.settings-chatbot-zone {
+    gap: 8px;
+}
+
+.settings-chatbot-zone input {
+    order: 2;
+    width: 12px;
+    min-width: 12px;
+    height: 12px;
+    margin: 0;
+    padding: 0;
+    accent-color: #00dcff;
+    cursor: pointer;
+}
+
+.settings-chatbot-zone span {
+    order: 1;
+    opacity: .45;
+}
+
+.settings-chatbot-zone input:checked+span {
+    opacity: 1;
+}
+
+.settings-card.options-open {
+    background-size:
+        calc(100% - 32px) 1px,
+        calc(100% - 32px) 1px,
+        calc(100% - 32px) 1px,
+        calc(100% - 32px) 1px,
+        calc(100% - 32px) 1px;
 }

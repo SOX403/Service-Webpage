@@ -1,6 +1,6 @@
 /*
 ============================================================
-  SERVICE WEBPAGE - UNYX (assistant) - styles
+  SERVICE WEBPAGE - ASTREON (assistant) - styles
   Developed by SOX
   © 2026
 
@@ -10,71 +10,71 @@
 ============================================================
 */
 
-#unyx-root {
-  --unyx-cyan: #00dcff;
-  --unyx-bg: #050f1d;
-  --unyx-size: 50px;
-  --unyx-bottom: 18px;
+#astreon-root {
+  --astreon-cyan: #00dcff;
+  --astreon-bg: #050f1d;
+  --astreon-size: 50px;
+  --astreon-bottom: 18px;
   position: fixed;
   right: 18px;
-  bottom: var(--unyx-bottom);
+  bottom: var(--astreon-bottom);
   z-index: 1000;
   font-family: Oxanium, Inter, system-ui, sans-serif;
   color: #e6fbff;
 }
 
 /* page 2: raised, the section subtitles run along its bottom edge */
-#unyx-root.on-page-2 {
-  --unyx-bottom: 96px;
+#astreon-root.on-page-2 {
+  --astreon-bottom: 96px;
 }
 
 @media (max-width: 460px) {
-  #unyx-root {
-    --unyx-size: 40px;
-    --unyx-bottom: 12px;
+  #astreon-root {
+    --astreon-size: 40px;
+    --astreon-bottom: 12px;
     right: 12px;
   }
 
-  #unyx-root.on-page-2 {
-    --unyx-bottom: 72px;
+  #astreon-root.on-page-2 {
+    --astreon-bottom: 72px;
   }
 }
 
-#unyx-root * {
+#astreon-root * {
   box-sizing: border-box;
 }
 
 /* ---------- round button ---------- */
 
-#unyx-button {
+#astreon-button {
   position: relative;
   display: block;
-  width: var(--unyx-size);
-  height: var(--unyx-size);
+  width: var(--astreon-size);
+  height: var(--astreon-size);
   padding: 0;
   overflow: hidden;
   border-radius: 50%;
-  border: 2px solid var(--unyx-cyan);
-  background: var(--unyx-bg);
+  border: 2px solid var(--astreon-cyan);
+  background: var(--astreon-bg);
   color: #e8faff;
   cursor: pointer;
   box-shadow: 0 0 14px rgba(0, 220, 255, .5);
   transition: box-shadow .15s, transform .15s;
 }
 
-#unyx-button:hover {
+#astreon-button:hover {
   box-shadow: 0 0 20px rgba(0, 220, 255, .75);
   transform: scale(1.04);
 }
 
-#unyx-button:focus-visible,
-#unyx-root button:focus-visible,
-#unyx-root input:focus-visible {
+#astreon-button:focus-visible,
+#astreon-root button:focus-visible,
+#astreon-root input:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-#unyx-button img {
+#astreon-button img {
   display: block;
   width: 100%;
   height: 100%;
@@ -82,73 +82,41 @@
   pointer-events: none;
 }
 
-/* ---------- restore button (only while results exist and the panel is closed) ---------- */
-
-.unyx-restore {
-  position: absolute;
-  right: calc(var(--unyx-size) + 12px);
-  bottom: calc((var(--unyx-size) - 34px) / 2);
-  display: none;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 17px;
-  border: 1px solid rgba(255, 190, 60, .7);
-  background: rgba(40, 28, 6, .94);
-  color: #ffd27a;
-  font: 600 12px Oxanium, Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
-}
-
-.unyx-restore:hover {
-  background: rgba(70, 48, 8, .96);
-}
-
-#unyx-root.has-results:not(.open) .unyx-restore {
-  display: block;
-}
-
-#unyx-root.restore-right .unyx-restore {
-  right: auto;
-  left: calc(var(--unyx-size) + 12px);
-}
-
 /* ---------- edit mode: the button can be dragged ---------- */
 
-#unyx-button.unyx-movable {
+#astreon-button.astreon-movable {
   cursor: grab;
   touch-action: none;
   outline: 2px dashed rgba(255, 255, 255, .85);
   outline-offset: 4px;
 }
 
-#unyx-root.dragging #unyx-button {
+#astreon-root.dragging #astreon-button {
   cursor: grabbing;
   transform: scale(1.08);
 }
 
-/* ---------- dimmed dashboard while results are shown: it cannot be used ---------- */
-
-#unyx-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 990;
+#astreon-root.off {
   display: none;
-  /* it catches every click: the dashboard behind is not interactive */
-  pointer-events: auto;
-  background: rgba(3, 8, 20, .55);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
 }
 
-html.unyx-results-on #unyx-backdrop {
-  display: block;
+/* ---------- during a page change the button is not shown ---------- */
+
+#astreon-root.away {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* ---------- behind a modal window of the dashboard, like the page bar ---------- */
+
+#astreon-root.modal-open {
+  z-index: -1;
 }
 
 /* ---------- panel ---------- */
 
-#unyx-panel {
+#astreon-panel {
   /* placed by the script above or below the button, inside the window */
   position: fixed;
   right: auto;
@@ -164,27 +132,33 @@ html.unyx-results-on #unyx-backdrop {
   overflow: hidden;
 }
 
-#unyx-root.open #unyx-panel {
+#astreon-root.open #astreon-panel {
   display: flex;
-  animation: unyx-pop .18s ease-out both;
+  animation: astreon-pop .18s ease-out both;
 }
 
-@keyframes unyx-pop {
+@keyframes astreon-pop {
   from { opacity: 0; transform: translateY(10px) scale(.96); }
   to { opacity: 1; transform: none; }
 }
 
-@keyframes unyx-rise {
+@keyframes astreon-rise {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
-@keyframes unyx-dot {
+@keyframes astreon-dot {
   0%, 80%, 100% { opacity: .25; }
   40% { opacity: 1; }
 }
 
-.unyx-head {
+.astreon-head {
+  box-sizing: border-box;
+  height: 48px;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   flex: none;
   display: flex;
   align-items: center;
@@ -193,7 +167,46 @@ html.unyx-results-on #unyx-backdrop {
   border-bottom: 1px solid rgba(0, 210, 255, .18);
 }
 
-.unyx-led {
+.astreon-head.moving {
+  cursor: grabbing;
+}
+
+.astreon-head.sizing {
+  cursor: ns-resize;
+}
+
+/* the line in the middle of the bar: drag it to change the height */
+.astreon-grip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 84px;
+  height: 100%;
+  margin-left: -42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  outline: none;
+}
+
+.astreon-grip i {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 210, 255, .75);
+  transition: width .12s ease, background .12s ease;
+}
+
+.astreon-grip:hover i,
+.astreon-grip:focus-visible i,
+.astreon-head.sizing .astreon-grip i {
+  width: 46px;
+  background: #7fe4ff;
+}
+
+.astreon-led {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -201,7 +214,7 @@ html.unyx-results-on #unyx-backdrop {
   box-shadow: 0 0 8px #42e6a4;
 }
 
-.unyx-title {
+.astreon-title {
   flex: 1;
   font-weight: 700;
   font-size: 14px;
@@ -210,7 +223,7 @@ html.unyx-results-on #unyx-backdrop {
 
 /* ---------- end chat (only the button floats above the input row) ---------- */
 
-.unyx-end-row {
+.astreon-end-row {
   position: absolute;
   left: 0;
   right: 0;
@@ -221,7 +234,7 @@ html.unyx-results-on #unyx-backdrop {
   pointer-events: none;
 }
 
-.unyx-end {
+.astreon-end {
   height: 28px;
   padding: 0 16px;
   border-radius: 14px;
@@ -235,14 +248,14 @@ html.unyx-results-on #unyx-backdrop {
   box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
 }
 
-.unyx-end:hover {
+.astreon-end:hover {
   background: rgba(170, 20, 30, .95);
   color: #fff;
 }
 
 /* ---------- messages ---------- */
 
-.unyx-msgs {
+.astreon-msgs {
   position: relative;
   flex: 1;
   min-height: 0;
@@ -257,20 +270,20 @@ html.unyx-results-on #unyx-backdrop {
   -ms-overflow-style: none;
 }
 
-.unyx-msgs::-webkit-scrollbar {
+.astreon-msgs::-webkit-scrollbar {
   display: none;
 }
 
-.unyx-msg {
+.astreon-msg {
   max-width: 86%;
   padding: 9px 12px;
   font: 400 13px/1.45 Oxanium, Inter, system-ui, sans-serif;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  animation: unyx-rise .15s ease-out both;
+  animation: astreon-rise .15s ease-out both;
 }
 
-.unyx-msg.bot {
+.astreon-msg.bot {
   align-self: flex-start;
   border-radius: 14px 14px 14px 4px;
   background: rgba(0, 220, 255, .1);
@@ -278,7 +291,7 @@ html.unyx-results-on #unyx-backdrop {
   color: #e6fbff;
 }
 
-.unyx-msg.user {
+.astreon-msg.user {
   align-self: flex-end;
   max-width: 82%;
   border-radius: 14px 14px 4px 14px;
@@ -287,7 +300,7 @@ html.unyx-results-on #unyx-backdrop {
   font-weight: 500;
 }
 
-.unyx-typing {
+.astreon-typing {
   align-self: flex-start;
   padding: 10px 12px;
   border-radius: 14px 14px 14px 4px;
@@ -295,22 +308,22 @@ html.unyx-results-on #unyx-backdrop {
   border: 1px solid rgba(0, 210, 255, .2);
 }
 
-.unyx-typing span {
+.astreon-typing span {
   display: inline-block;
   width: 6px;
   height: 6px;
   margin-right: 4px;
   border-radius: 50%;
   background: #9eefff;
-  animation: unyx-dot 1s infinite;
+  animation: astreon-dot 1s infinite;
 }
 
-.unyx-typing span:nth-child(2) { animation-delay: .15s; }
-.unyx-typing span:nth-child(3) { animation-delay: .3s; }
+.astreon-typing span:nth-child(2) { animation-delay: .15s; }
+.astreon-typing span:nth-child(3) { animation-delay: .3s; }
 
 /* ---------- confirmation card ---------- */
 
-.unyx-confirm {
+.astreon-confirm {
   flex: none;
   padding: 12px;
   border-radius: 14px;
@@ -318,23 +331,23 @@ html.unyx-results-on #unyx-backdrop {
   background: rgba(255, 196, 64, .07);
   font: 400 12px/1.5 Oxanium, Inter, system-ui, sans-serif;
   color: #ffeccc;
-  animation: unyx-rise .15s ease-out both;
+  animation: astreon-rise .15s ease-out both;
 }
 
-.unyx-confirm-tag {
+.astreon-confirm-tag {
   margin-bottom: 6px;
   font: 700 10px monospace;
   letter-spacing: .16em;
   color: #ffc440;
 }
 
-.unyx-confirm-actions {
+.astreon-confirm-actions {
   display: flex;
   gap: 8px;
   margin-top: 10px;
 }
 
-.unyx-confirm-actions button {
+.astreon-confirm-actions button {
   flex: 1;
   height: 32px;
   border-radius: 16px;
@@ -342,13 +355,13 @@ html.unyx-results-on #unyx-backdrop {
   cursor: pointer;
 }
 
-.unyx-btn-cancel {
+.astreon-btn-cancel {
   border: 1px solid rgba(255, 255, 255, .3);
   background: transparent;
   color: #e6fbff;
 }
 
-.unyx-btn-ok {
+.astreon-btn-ok {
   border: 0;
   background: #00c8ee;
   color: #04121f;
@@ -356,28 +369,28 @@ html.unyx-results-on #unyx-backdrop {
 
 /* ---------- suggestions (part of the conversation) ---------- */
 
-.unyx-chips {
+.astreon-chips {
   flex: none;
   align-self: flex-start;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   max-width: 100%;
-  animation: unyx-rise .15s ease-out both;
+  animation: astreon-rise .15s ease-out both;
 }
 
 /* ---------- results (inside the chat) ---------- */
 
-.unyx-results-card {
+.astreon-results-card {
   flex: none;
   align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  animation: unyx-rise .15s ease-out both;
+  animation: astreon-rise .15s ease-out both;
 }
 
-.unyx-result {
+.astreon-result {
   flex: none;
   display: flex;
   align-items: center;
@@ -391,14 +404,48 @@ html.unyx-results-on #unyx-backdrop {
   text-decoration: none;
 }
 
-a.unyx-result:hover,
-a.unyx-result:focus-visible {
+a.astreon-result:hover,
+a.astreon-result:focus-visible {
   border-color: #00dcff;
   background: rgba(0, 60, 90, .85);
   outline: none;
 }
 
-.unyx-result-icon {
+/* page 2: the result takes the colour of its column (blue, orange, purple) */
+.astreon-result.tone-blue {
+  border-color: rgba(55, 180, 255, .85);
+  box-shadow: 0 0 10px rgba(30, 150, 255, .35), inset 0 0 12px rgba(30, 150, 255, .12);
+}
+
+.astreon-result.tone-orange {
+  border-color: rgba(255, 175, 75, .88);
+  box-shadow: 0 0 10px rgba(255, 155, 45, .38), inset 0 0 12px rgba(255, 155, 45, .12);
+}
+
+.astreon-result.tone-purple {
+  border-color: rgba(210, 125, 255, .88);
+  box-shadow: 0 0 10px rgba(195, 105, 255, .38), inset 0 0 12px rgba(195, 105, 255, .12);
+}
+
+a.astreon-result.tone-blue:hover,
+a.astreon-result.tone-blue:focus-visible {
+  border-color: rgba(120, 210, 255, 1);
+  background: rgba(10, 50, 90, .85);
+}
+
+a.astreon-result.tone-orange:hover,
+a.astreon-result.tone-orange:focus-visible {
+  border-color: rgba(255, 205, 130, 1);
+  background: rgba(80, 45, 8, .85);
+}
+
+a.astreon-result.tone-purple:hover,
+a.astreon-result.tone-purple:focus-visible {
+  border-color: rgba(230, 170, 255, 1);
+  background: rgba(60, 20, 90, .85);
+}
+
+.astreon-result-icon {
   flex: none;
   width: 22px;
   height: 22px;
@@ -406,28 +453,28 @@ a.unyx-result:focus-visible {
   object-fit: contain;
 }
 
-.unyx-result-blank {
+.astreon-result-blank {
   background: rgba(0, 220, 255, .35);
 }
 
-.unyx-result-text {
+.astreon-result-text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.unyx-result-name {
+.astreon-result-name {
   font: 500 14px Oxanium, Inter, system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
 
-.unyx-result-section {
+.astreon-result-section {
   font: 400 11px Oxanium, Inter, system-ui, sans-serif;
   color: #7fa0cf;
 }
 
-.unyx-result-tag {
+.astreon-result-tag {
   flex: none;
   padding: 3px 8px;
   border-radius: 999px;
@@ -436,7 +483,27 @@ a.unyx-result:focus-visible {
   color: #00dcff;
 }
 
-.unyx-chip {
+/* button to go to the page where the results are */
+.astreon-go {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(120, 220, 255, .55);
+  background: rgba(20, 60, 90, .55);
+  color: #d8f6ff;
+  font: 600 12px Oxanium, Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.astreon-go:hover,
+.astreon-go:focus-visible {
+  background: rgba(40, 100, 140, .7);
+}
+
+
+.astreon-chip {
   border: 1px solid rgba(0, 210, 255, .4);
   background: rgba(0, 220, 255, .08);
   color: #c9f8ff;
@@ -447,13 +514,13 @@ a.unyx-result:focus-visible {
   text-align: left;
 }
 
-.unyx-chip:hover {
+.astreon-chip:hover {
   background: rgba(0, 220, 255, .2);
 }
 
 /* ---------- input ---------- */
 
-.unyx-form {
+.astreon-form {
   flex: none;
   display: flex;
   gap: 8px;
@@ -462,7 +529,7 @@ a.unyx-result:focus-visible {
   border-top: 1px solid rgba(0, 210, 255, .18);
 }
 
-.unyx-input {
+.astreon-input {
   flex: 1;
   min-width: 0;
   height: 40px;
@@ -472,10 +539,10 @@ a.unyx-result:focus-visible {
   background: rgba(4, 10, 24, .8);
   color: #fff;
   font: 14px Oxanium, Inter, system-ui, sans-serif;
-  caret-color: var(--unyx-cyan);
+  caret-color: var(--astreon-cyan);
 }
 
-.unyx-send {
+.astreon-send {
   flex: none;
   display: flex;
   align-items: center;
@@ -490,16 +557,30 @@ a.unyx-result:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #unyx-root.open #unyx-panel,
-  .unyx-msg,
-  .unyx-confirm,
-  .unyx-chips,
-  .unyx-results-card,
-  .unyx-typing span {
+  #astreon-root.open #astreon-panel,
+  .astreon-msg,
+  .astreon-confirm,
+  .astreon-chips,
+  .astreon-results-card,
+  .astreon-typing span {
     animation: none;
   }
 
-  #unyx-button {
+  #astreon-button {
     transition: none;
   }
+}
+
+/* ---------- the bar alone (smallest height) and short panels ---------- */
+
+#astreon-panel.astreon-strip > :not(.astreon-head) {
+  display: none;
+}
+
+#astreon-panel.astreon-strip .astreon-head {
+  border-bottom: 0;
+}
+
+#astreon-panel.astreon-short .astreon-end-row {
+  display: none;
 }

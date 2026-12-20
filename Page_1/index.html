@@ -71,16 +71,32 @@
                 MODIFICA
             </button>
         
-            <label class="settings-card-item settings-nerd-zone" for="settings-nerd-toggle">
-                <input type="checkbox" id="settings-nerd-toggle">
-                <span data-i18n="settings.nerd">STATISTICHE PER NERD</span>
-            </label>
-        
+            <button type="button" class="settings-card-item settings-options-zone" id="settings-options-zone" aria-expanded="false"
+                aria-controls="settings-options-group">
+                <span data-i18n="settings.options">OPZIONI</span>
+                <svg class="settings-options-chevron" viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M2 3.5 5 6.5 8 3.5" />
+                </svg>
+            </button>
+
+            <div class="settings-options-group" id="settings-options-group">
+
             <button type="button" class="settings-card-item settings-lang-zone" id="settings-lang-zone">
                 <span data-i18n="settings.language">LINGUA</span>
                 <span id="settings-lang-code">IT</span>
                 <span id="settings-lang-flag" class="settings-lang-flag" aria-hidden="true"></span>
             </button>
+
+
+            <label class="settings-card-item settings-nerd-zone" for="settings-nerd-toggle">
+                <input type="checkbox" id="settings-nerd-toggle">
+                <span data-i18n="settings.nerd">STATISTICHE PER NERD</span>
+            </label>
+
+            <label class="settings-card-item settings-chatbot-zone" for="settings-chatbot-toggle">
+                <input type="checkbox" id="settings-chatbot-toggle" checked>
+                <span data-i18n="settings.chatbot">CHATBOT</span>
+            </label>
 
             <div class="settings-card-split">
 
@@ -93,6 +109,8 @@
                 <button type="button" class="settings-card-item settings-import-zone" id="settings-import-zone" data-i18n="settings.import">
                     IMPORTA
                 </button>
+
+            </div>
 
             </div>
         
