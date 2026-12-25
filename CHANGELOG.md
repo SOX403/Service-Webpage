@@ -4,6 +4,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.3.2] - 2026-12-25
+
+### Fixed
+- In Chrome, with several tabs open, the services of the later tabs did not load (only the background was shown) until the server was restarted. Every page kept its own connection to the server and Chrome allows 6 connections per address. The browser now keeps one connection shared by all its tabs and pages (`GET /api/events`, both pages in one stream; `/api/events/page1` and `/page2` still work).
+- A slice of the next service card was visible under the list. The free space that 3.3.1 added above and below the list for the hover glow was taller than the gap between cards. The list is again exactly as in 3.2.0 vertically (same height, same scrolling, no slice of other cards); only the free space at the sides (20 px, same on both pages) is kept so that the glow is no longer cut into a rectangle at the sides. At the top and bottom edge of a list the glow is cut as in 3.2.0.
+
+### Changed
+- On Page 2 the hover glow of the Services, E-Commerce and Streaming cards is now the same as on Page 1 (white, 16 px); the colour of the card border on hover is unchanged.
+- A hidden tab no longer closes its update channel; it still applies a newer version only when it is shown again.
+- The version shown in the credits is now 3.3.2.
+
 ## [3.3.1] - 2026-12-25
 
 ### Fixed

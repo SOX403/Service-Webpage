@@ -18,10 +18,12 @@
 
   The data therefore survive any cleaning of the browser's site data.
 
-  While the page is visible it also keeps one idle connection open to the
-  server (server-sent events, no timers and no periodic requests): when
-  another browser (or tab) saves a newer version the server tells the page
-  at once and the page loads it by itself, only at that moment. The update
+  The browser keeps one idle connection open to the server, shared by all
+  its tabs and pages (server-sent events, no timers and no periodic
+  requests): when another browser (or tab) saves a newer version the server
+  tells the pages at once and each page loads it by itself, only at that
+  moment. One connection per browser keeps the number of connections under
+  the limit that browsers set for each address. The update
   is postponed while you are editing or typing, and a notice is shown when
   it cannot be applied or when the server cannot be reached.
 
@@ -45,7 +47,9 @@
   var BLOCKED_RETRY_MS = 10000;
 
   /* automatic update from the file */
-  var EVENTS_PATH = "/api/events/";
+  var EVENTS_PATH = "/api/events";
+  var EVENTS_LOCK = "service-webpage-events";
+  var EVENTS_CHANNEL = "service-webpage-events";
   var STREAM_FAILS_BEFORE_NOTICE = 3;
   var RECONNECT_BASE_MS = 3000;
   var RECONNECT_MAX_MS = 30000;
@@ -91,6 +95,16 @@
   var streamTimer = null;
   var streamFailures = 0;
   var streamWanted = false;
+  /*
+     One connection for the whole browser: the first page that gets the lock
+     is the listener, the others receive its messages through a
+     BroadcastChannel. A browser limits the connections to one address (6),
+     so a connection per page would block loading when several tabs are open.
+  */
+  var channel = null;
+  var leader = false;
+  var leadershipRequested = false;
+  var releaseLeadership = null;
   var pendingRemote = false;
   var checkingRemote = false;
   /* the server refused a write because the file is newer (409) */
@@ -642,7 +656,6 @@
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") {
         clearTimeout(retryPullTimer);
-        closeStream();
 
         if (needsPush) {
           clearTimeout(pushTimer);
@@ -1017,6 +1030,11 @@
       return;
     }
 
+    /* a hidden tab is updated when it is shown again */
+    if (document.visibilityState !== "visible") {
+      return;
+    }
+
     /* the saving was refused because the file is newer: try to merge */
     if (conflictState && !pushing) {
       resolveConflict();
@@ -1047,6 +1065,7 @@
         if (remote.status === "unavailable") {
           disabled = true;
           closeStream();
+          giveUpLeadership();
           setStatus("off");
 
           return null;
@@ -1145,7 +1164,7 @@
   function scheduleReconnect() {
     clearTimeout(streamTimer);
 
-    if (!streamWanted || disabled || document.visibilityState !== "visible") {
+    if (!streamWanted || disabled || !leader) {
       return;
     }
 
@@ -1162,12 +1181,12 @@
 
     if (
       stream ||
+      !leader ||
       !streamWanted ||
       disabled ||
       blocked ||
       !pageId ||
-      typeof EventSource !== "function" ||
-      document.visibilityState !== "visible"
+      typeof EventSource !== "function"
     ) {
       return;
     }
@@ -1175,11 +1194,12 @@
     var source;
 
     try {
-      source = new EventSource(EVENTS_PATH + pageId, { withCredentials: false });
+      source = new EventSource(EVENTS_PATH, { withCredentials: false });
     }
     catch (error) {
       streamFailures++;
       setUpdateNotice("noupdates");
+      broadcast({ t: "down" });
 
       return;
     }
@@ -1196,10 +1216,14 @@
       if (updateNotice === "noupdates") {
         setUpdateNotice("");
       }
+
+      broadcast({ t: "up" });
     };
 
     source.addEventListener("revision", function (event) {
       if (stream === source) {
+        /* the other pages of this browser get the same message */
+        broadcast({ t: "rev", data: event.data });
         handleEvent(event);
       }
     });
@@ -1215,6 +1239,7 @@
 
       if (streamFailures >= STREAM_FAILS_BEFORE_NOTICE) {
         setUpdateNotice("noupdates");
+        broadcast({ t: "down" });
       }
 
       scheduleReconnect();
@@ -1251,7 +1276,102 @@
 
     streamWanted = true;
     bindDeferredTriggers();
+    openChannel();
+    requestLeadership();
+  }
+
+  function broadcast(message) {
+    if (channel) {
+      try {
+        channel.postMessage(message);
+      }
+      catch (error) {
+        /* ignored */
+      }
+    }
+  }
+
+  /* messages from the page that holds the connection */
+  function openChannel() {
+    if (channel || typeof BroadcastChannel !== "function") {
+      return;
+    }
+
+    try {
+      channel = new BroadcastChannel(EVENTS_CHANNEL);
+    }
+    catch (error) {
+      channel = null;
+
+      return;
+    }
+
+    channel.onmessage = function (event) {
+      var message = event.data;
+
+      if (!message || typeof message !== "object") {
+        return;
+      }
+
+      if (message.t === "rev" && !leader && typeof message.data === "string") {
+        handleEvent({ data: message.data });
+      }
+      else if (message.t === "down" && !leader) {
+        setUpdateNotice("noupdates");
+      }
+      else if (message.t === "up" && !leader && updateNotice === "noupdates") {
+        setUpdateNotice("");
+      }
+      else if (message.t === "hello" && leader) {
+        broadcast({ t: streamFailures >= STREAM_FAILS_BEFORE_NOTICE ? "down" : "up" });
+      }
+    };
+
+    broadcast({ t: "hello" });
+  }
+
+  function becomeLeader() {
+    leader = true;
     openStream();
+  }
+
+  function requestLeadership() {
+    if (leadershipRequested || disabled) {
+      return;
+    }
+
+    leadershipRequested = true;
+
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.locks &&
+      typeof navigator.locks.request === "function" &&
+      channel
+    ) {
+      /* waits (without using anything) until no other page holds the lock */
+      navigator.locks.request(EVENTS_LOCK, function () {
+        becomeLeader();
+
+        return new Promise(function (resolve) {
+          releaseLeadership = resolve;
+        });
+      }).catch(function () {
+        becomeLeader();
+      });
+    }
+    else {
+      /* no lock or channel in this browser: this page listens on its own */
+      becomeLeader();
+    }
+  }
+
+  function giveUpLeadership() {
+    leader = false;
+
+    if (releaseLeadership) {
+      releaseLeadership();
+      releaseLeadership = null;
+    }
   }
 
 
