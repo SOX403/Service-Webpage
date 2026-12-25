@@ -4,6 +4,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.3.3] - 2026-12-26
+
+### Fixed
+- The hover glow of the service cards was cut in a straight line above the first and below the last card of each list, and its space at the sides made the list wider than in 3.2.0. The glow is now drawn by one layer outside the list, so it is never cut, also when a card is partly hidden by the edge of the list; the lists are again exactly as in 3.2.0 (same size, same scrolling, no slice of other cards).
+
+### Changed
+- The hover glow is smaller (8 px) so that it does not reach the neighbouring cards; it is the same on both pages.
+- The version shown in the credits is now 3.3.3.
+
 ## [3.3.2] - 2026-12-25
 
 ### Fixed
