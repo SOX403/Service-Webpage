@@ -53,6 +53,8 @@ body {
     --service-height: 50px;
     /* Hover */
     --service-hover-space: 2px;
+    /* free space around the list so the hover glow is not cut by the scrolling box */
+    --service-glow-room: 18px;
 }
 
 /* =========================
@@ -713,6 +715,8 @@ body {
 ========================= */
 .services-wrapper {
     position: relative;
+    /* keeps the negative margins of the list inside this box */
+    display: flow-root;
     width: calc(100% + 28px);
     padding-right: 28px;
 }
@@ -722,7 +726,9 @@ body {
     flex-direction: column;
     gap:
         calc(var(--service-gap) - (var(--service-hover-space) * 2));
-    width: 100%;
+    width: calc(100% + (var(--service-glow-room) * 2));
+    padding: var(--service-glow-room);
+    margin: calc(var(--service-glow-room) * -1);
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
@@ -758,17 +764,17 @@ body:not(.edit-mode) .add-service-wrapper {
 ========================= */
 .gaming .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
 }
 
 .utility .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
 }
 
 .social .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
 }
 
 /* =========================
@@ -1192,6 +1198,9 @@ body.edit-mode .visibility-toggle {
     .services {
         gap:
             var(--service-gap);
+        width: 100%;
+        padding: 0;
+        margin: 0;
     }
 
     .service-wrapper {
@@ -1458,7 +1467,7 @@ body.edit-mode .visibility-toggle {
     body.browser-fullscreen .utility .services,
     body.browser-fullscreen .social .services {
         height:
-            calc((var(--service-height) * 7) + (var(--service-gap) * 6) + (var(--service-hover-space) * 2));
+            calc((var(--service-height) * 7) + (var(--service-gap) * 6) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
     }
 
     body.browser-fullscreen .service-wrapper {
