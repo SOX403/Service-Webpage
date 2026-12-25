@@ -4,6 +4,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.3.1] - 2026-12-25
+
+### Fixed
+- After confirming or cancelling an edit, a browser that was waiting for newer data from another browser could stay on the old data (or on the "modified elsewhere" notice) until the next interaction. The waiting update is now retried as soon as the saving ends.
+- When two browsers changed different places, the later one to save was refused and kept the old data. The changes are now merged automatically and the page reloads with the merged state; if both changed the same place the last one saved wins and the other value is kept in the browser under `<page>_conflictBackup`.
+- The glow of a service card on hover was cut into a rectangle by the scrolling list box (sides, top and bottom). The list now has free space around it for the glow; cards, titles and scroll bars stay where they were.
+
+### Changed
+- Wording of the notice shown while an update waits for edit mode to close.
+- The version shown in the credits is now 3.3.1.
+
 ## [3.3.0] - 2026-12-25
 
 ### Added

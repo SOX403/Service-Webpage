@@ -93,6 +93,8 @@
   var streamWanted = false;
   var pendingRemote = false;
   var checkingRemote = false;
+  /* the server refused a write because the file is newer (409) */
+  var conflictState = false;
   var deferredBound = false;
 
 
@@ -255,8 +257,8 @@
     if (status === "pending") {
       return translate(
         "sync.pending",
-        "Newer data from another browser is waiting because you are editing. " +
-        "Finish the edit (confirm or cancel) and the page will update by itself."
+        "One or more changes were made in another browser. " +
+        "Synchronisation will run automatically as soon as edit mode is closed."
       );
     }
 
@@ -516,7 +518,15 @@
 
           if (response.status === 409) {
             return response.json().then(function (info) {
-              setStatus(info && info.error === "revision_conflict" ? "conflict" : "refused");
+              if (info && info.error === "revision_conflict") {
+                setStatus("conflict");
+                conflictState = true;
+                pendingRemote = true;
+                setTimeout(tryDeferred, 0);
+              }
+              else {
+                setStatus("refused");
+              }
 
               return null;
             }).catch(function () {
@@ -540,6 +550,7 @@
           return response.json().then(function (info) {
             lastRevision = info.revision;
             lastSerialized = serialized;
+            conflictState = false;
             needsPush = changeCounter !== counterAtStart;
 
             return saveMeta({
@@ -571,6 +582,10 @@
         if (pushAgain) {
           pushAgain = false;
           schedulePush(0);
+        }
+        else if (pendingRemote) {
+          /* an update was waiting for this saving to finish */
+          setTimeout(tryDeferred, 0);
         }
       });
   }
@@ -824,6 +839,174 @@
       });
   }
 
+  function sameValue(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+
+  function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  /*
+     Three-way merge of one value: base = the file as this browser last saw
+     it, local = this browser now, remote = the file now. Changes that do not
+     touch the same place are combined; arrays and single values count as one
+     place. When both sides changed the same place differently the value of
+     this browser (the last one saved) is kept and "clash" is set, so that the
+     other value can be put aside.
+  */
+  function merge3(base, local, remote, key, parentKey) {
+    /*
+       A service with no saved visibility is shown: the page writes
+       "true" for it when it saves. That value is the default, not a choice
+       of this browser, so it never wins over the other browser's value.
+    */
+    if (parentKey === "visibility" && base === undefined) {
+      if (local === true && remote !== undefined) {
+        return { ok: true, value: remote };
+      }
+
+      if (remote === true && local !== undefined) {
+        return { ok: true, value: local };
+      }
+    }
+
+    if (sameValue(local, base)) {
+      return { ok: true, value: remote };
+    }
+
+    if (sameValue(remote, base) || sameValue(local, remote)) {
+      return { ok: true, value: local };
+    }
+
+    if (isPlainObject(local) && isPlainObject(remote) && (isPlainObject(base) || base === undefined)) {
+      var baseObject = base || {};
+      var result = {};
+      var keys = {};
+
+      [baseObject, local, remote].forEach(function (object) {
+        Object.keys(object).forEach(function (key) {
+          keys[key] = true;
+        });
+      });
+
+      var names = Object.keys(keys);
+      var clash = false;
+
+      for (var i = 0; i < names.length; i++) {
+        var merged = merge3(baseObject[names[i]], local[names[i]], remote[names[i]], names[i], key);
+
+        if (merged.clash) {
+          clash = true;
+        }
+
+        if (merged.value !== undefined) {
+          result[names[i]] = merged.value;
+        }
+      }
+
+      return { ok: true, value: result, clash: clash };
+    }
+
+    return { ok: true, value: local, clash: true };
+  }
+
+  /*
+     The server refused a write because the file is newer. The changes of the
+     two browsers are merged, the merged state is kept as local data to be
+     saved, and the page reloads to show it. Where both browsers changed the
+     same place the last one saved wins; the value of the other browser is
+     kept in the browser under "<page>_conflictBackup".
+  */
+  function resolveConflict() {
+    if (checkingRemote || disabled || blocked || !pageId || pushing) {
+      return;
+    }
+
+    if (userBusy()) {
+      setUpdateNotice("pending");
+
+      return;
+    }
+
+    checkingRemote = true;
+
+    fetchRemote()
+      .then(function (remote) {
+        if (remote.status !== "ok" || (remote.data.revision || 0) <= lastRevision) {
+          return null;
+        }
+
+        var base = null;
+
+        try {
+          base = lastSerialized ? JSON.parse(lastSerialized) : null;
+        }
+        catch (error) {
+          base = null;
+        }
+
+        if (!base) {
+          return null;
+        }
+
+        return readEntries().then(function (entries) {
+          var values = {};
+          var missing = [];
+          var clash = false;
+
+          for (var i = 0; i < syncKeys.length; i++) {
+            var key = syncKeys[i];
+            var merged = merge3(base[key], entries[key], remote.data.entries[key], key, "");
+
+            if (merged.clash) {
+              clash = true;
+            }
+
+            if (merged.value === undefined) {
+              missing.push(key);
+            }
+            else {
+              values[key] = merged.value;
+            }
+          }
+
+          if (!autoReloadAllowed()) {
+            setUpdateNotice("updateloop");
+
+            return null;
+          }
+
+          if (clash) {
+            values[pageId + "_conflictBackup"] = {
+              savedAt: Date.now(),
+              revision: remote.data.revision || 0,
+              entries: remote.data.entries
+            };
+          }
+
+          return idbPutAll(values, missing)
+            .then(function () {
+              return saveMeta({
+                dirty: true,
+                localSavedAt: Date.now(),
+                revision: remote.data.revision || 0,
+                hasSynced: true
+              });
+            })
+            .then(function () {
+              location.reload();
+            });
+        });
+      })
+      .catch(function () {
+        setUpdateNotice("updateapply");
+      })
+      .then(function () {
+        checkingRemote = false;
+      });
+  }
+
   /*
      A newer revision is announced by the server. When the user is not busy
      the file is read again (never trust the announcement alone), checked
@@ -831,6 +1014,13 @@
   */
   function tryDeferred() {
     if (!pendingRemote || checkingRemote || disabled || blocked || !pageId) {
+      return;
+    }
+
+    /* the saving was refused because the file is newer: try to merge */
+    if (conflictState && !pushing) {
+      resolveConflict();
+
       return;
     }
 
@@ -1141,6 +1331,17 @@
         if (localIsNewer) {
           /* Changes made while the server was unreachable: keep them. */
           lastRevision = remote.data.revision || 0;
+
+          /* the file as it is now is the base for a later merge */
+          var baseEntries = {};
+
+          syncKeys.forEach(function (key) {
+            if (Object.prototype.hasOwnProperty.call(remote.data.entries, key)) {
+              baseEntries[key] = remote.data.entries[key];
+            }
+          });
+
+          lastSerialized = JSON.stringify(baseEntries);
           needsPush = true;
           schedulePush(PUSH_DELAY_MS);
           setStatus("ok");

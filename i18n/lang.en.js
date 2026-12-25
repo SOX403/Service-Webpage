@@ -112,7 +112,7 @@
   "sync.offline": "Saving to file unavailable: changes are kept in the browser only.",
   "sync.refused": "File not updated: the server refused an empty state.",
   "sync.conflict": "The file was changed elsewhere: reload the page to avoid overwriting newer data.",
-  "sync.pending": "Newer data from another browser is waiting because you are editing. Finish the edit (confirm or cancel) and the page will update by itself.",
+  "sync.pending": "One or more changes were made in another browser. Synchronisation will run automatically as soon as edit mode is closed.",
   "sync.noupdates": "Automatic updates paused: the local server is not responding, so changes from other browsers do not arrive. Check that the local server (Service Webpage Stats task) is running and restart it if needed; the connection resumes by itself.",
   "sync.updateread": "Automatic update failed: the updated data could not be read from the server. Reload the page; if it happens again, restart the local server.",
   "sync.updateloop": "Automatic update stopped: too many updates in a short time (possible loop). Reload the page by hand; if it happens again, report the problem.",
