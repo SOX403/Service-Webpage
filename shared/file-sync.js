@@ -17,6 +17,14 @@
     - after every change, the file is rewritten (about 1 second later).
 
   The data therefore survive any cleaning of the browser's site data.
+
+  While the page is visible it also keeps one idle connection open to the
+  server (server-sent events, no timers and no periodic requests): when
+  another browser (or tab) saves a newer version the server tells the page
+  at once and the page loads it by itself, only at that moment. The update
+  is postponed while you are editing or typing, and a notice is shown when
+  it cannot be applied or when the server cannot be reached.
+
   When the page is opened from a file (file://) or from any other
   server, this script does nothing and the dashboard works as before.
 ============================================================
@@ -35,6 +43,14 @@
   var PULL_TIMEOUT_MS = 3000;
   var PUSH_TIMEOUT_MS = 15000;
   var BLOCKED_RETRY_MS = 10000;
+
+  /* automatic update from the file */
+  var EVENTS_PATH = "/api/events/";
+  var STREAM_FAILS_BEFORE_NOTICE = 3;
+  var RECONNECT_BASE_MS = 3000;
+  var RECONNECT_MAX_MS = 30000;
+  var AUTO_RELOAD_WINDOW_MS = 60000;
+  var AUTO_RELOAD_MAX = 8;
 
   var served =
     location.protocol === "http:" &&
@@ -68,6 +84,16 @@
   var blocked = false;
   var retryPullTimer = null;
   var hasSynced = false;
+
+  var currentStatus = "ok";
+  var updateNotice = "";
+  var stream = null;
+  var streamTimer = null;
+  var streamFailures = 0;
+  var streamWanted = false;
+  var pendingRemote = false;
+  var checkingRemote = false;
+  var deferredBound = false;
 
 
   /* ---------- IndexedDB helpers (own connection, original put) ---------- */
@@ -204,35 +230,94 @@
     return fallback;
   }
 
-  function setStatus(status) {
-    document.documentElement.setAttribute("data-file-sync", status);
-
-    var text = "";
-
+  function statusText(status) {
     if (status === "offline") {
-      text = translate(
+      return translate(
         "sync.offline",
         "Saving to file unavailable: changes are kept in the browser only."
       );
     }
-    else if (status === "refused") {
-      text = translate(
+
+    if (status === "refused") {
+      return translate(
         "sync.refused",
         "File not updated: the server refused an empty state."
       );
     }
-    else if (status === "conflict") {
-      text = translate(
+
+    if (status === "conflict") {
+      return translate(
         "sync.conflict",
         "The file was changed elsewhere: reload the page to avoid overwriting newer data."
       );
     }
+
+    if (status === "pending") {
+      return translate(
+        "sync.pending",
+        "Newer data from another browser is waiting because you are editing. " +
+        "Finish the edit (confirm or cancel) and the page will update by itself."
+      );
+    }
+
+    if (status === "noupdates") {
+      return translate(
+        "sync.noupdates",
+        "Automatic updates paused: the local server is not responding, so changes " +
+        "from other browsers do not arrive. Check that the local server (Service " +
+        "Webpage Stats task) is running and restart it if needed; the connection " +
+        "resumes by itself."
+      );
+    }
+
+    if (status === "updateread") {
+      return translate(
+        "sync.updateread",
+        "Automatic update failed: the updated data could not be read from the " +
+        "server. Reload the page; if it happens again, restart the local server."
+      );
+    }
+
+    if (status === "updateloop") {
+      return translate(
+        "sync.updateloop",
+        "Automatic update stopped: too many updates in a short time (possible " +
+        "loop). Reload the page by hand; if it happens again, report the problem."
+      );
+    }
+
+    if (status === "updateapply") {
+      return translate(
+        "sync.updateapply",
+        "Automatic update failed: the received data could not be stored in the " +
+        "browser (storage full or site data blocked). Free up space or check the " +
+        "site settings, then reload the page."
+      );
+    }
+
+    return "";
+  }
+
+  function setStatus(status) {
+    currentStatus = status;
+
+    if (status === "off") {
+      updateNotice = "";
+    }
+
+    document.documentElement.setAttribute("data-file-sync", status);
+
+    var text = statusText(status) || statusText(updateNotice);
 
     if (!text) {
       if (badge) {
         badge.style.display = "none";
       }
 
+      return;
+    }
+
+    if (!document.body) {
       return;
     }
 
@@ -249,6 +334,20 @@
 
     badge.textContent = text;
     badge.style.display = "block";
+  }
+
+  /*
+     Notice about the automatic update (pending, noupdates, updateread,
+     updateloop, updateapply).
+     It is shown together with, and never hides, the saving statuses above.
+  */
+  function setUpdateNotice(name) {
+    if (updateNotice === name) {
+      return;
+    }
+
+    updateNotice = name;
+    setStatus(currentStatus);
   }
 
 
@@ -528,6 +627,7 @@
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") {
         clearTimeout(retryPullTimer);
+        closeStream();
 
         if (needsPush) {
           clearTimeout(pushTimer);
@@ -536,10 +636,17 @@
       }
       else {
         resume();
+        streamFailures = 0;
+        openStream();
+        tryDeferred();
       }
     });
 
-    window.addEventListener("online", resume);
+    window.addEventListener("online", function () {
+      resume();
+      streamFailures = 0;
+      openStream();
+    });
   }
 
   function resume() {
@@ -600,6 +707,7 @@
         needsPush = true;
         lastRevision = 0;
         schedulePush(PUSH_DELAY_MS);
+        openStream();
 
         return null;
       }
@@ -632,6 +740,328 @@
     }).catch(function () {
       scheduleUnblock();
     });
+  }
+
+
+  /* ---------- Automatic update from the file ---------- */
+
+  /*
+     True while the user is editing or typing: the page must not be reloaded
+     under their hands, so the update is postponed and a notice is shown.
+  */
+  function userBusy() {
+    var body = document.body;
+
+    if (body && body.classList.contains("edit-mode")) {
+      return true;
+    }
+
+    var element = document.activeElement;
+
+    if (!element || element === body || element === document.documentElement) {
+      return false;
+    }
+
+    var tag = (element.tagName || "").toLowerCase();
+
+    if (tag === "textarea" || tag === "select" || element.isContentEditable) {
+      return true;
+    }
+
+    if (tag === "input") {
+      var type = (element.getAttribute("type") || "text").toLowerCase();
+
+      return (
+        ["button", "checkbox", "radio", "range", "submit", "reset", "file", "color", "image"]
+          .indexOf(type) === -1
+      );
+    }
+
+    return false;
+  }
+
+  /*
+     Safety net against an endless reload loop (for instance if the page
+     itself rewrote its state at every start): at most AUTO_RELOAD_MAX
+     automatic reloads in AUTO_RELOAD_WINDOW_MS. When the counter cannot be
+     kept, no automatic reload is made.
+  */
+  function autoReloadAllowed() {
+    try {
+      var key = "_fileSyncReloads_" + pageId;
+      var now = Date.now();
+      var list = JSON.parse(sessionStorage.getItem(key) || "[]").filter(function (time) {
+        return typeof time === "number" && now - time < AUTO_RELOAD_WINDOW_MS;
+      });
+
+      if (list.length >= AUTO_RELOAD_MAX) {
+        return false;
+      }
+
+      list.push(now);
+      sessionStorage.setItem(key, JSON.stringify(list));
+
+      return true;
+    }
+    catch (error) {
+      return false;
+    }
+  }
+
+  function applyAndReload(data) {
+    return applyRemote(data)
+      .then(function () {
+        return saveMeta({
+          dirty: false,
+          localSavedAt: data.savedAt || 0,
+          revision: data.revision || 0,
+          hasSynced: true
+        });
+      })
+      .then(function () {
+        lastRevision = data.revision || 0;
+        location.reload();
+      });
+  }
+
+  /*
+     A newer revision is announced by the server. When the user is not busy
+     the file is read again (never trust the announcement alone), checked
+     and applied, then the page reloads to show it.
+  */
+  function tryDeferred() {
+    if (!pendingRemote || checkingRemote || disabled || blocked || !pageId) {
+      return;
+    }
+
+    /* local changes not yet saved: the saving itself reports a conflict */
+    if (pushing || needsPush) {
+      return;
+    }
+
+    if (userBusy()) {
+      setUpdateNotice("pending");
+
+      return;
+    }
+
+    pendingRemote = false;
+    checkingRemote = true;
+
+    fetchRemote()
+      .then(function (remote) {
+        if (disabled) {
+          return null;
+        }
+
+        if (remote.status === "unavailable") {
+          disabled = true;
+          closeStream();
+          setStatus("off");
+
+          return null;
+        }
+
+        if (remote.status === "offline") {
+          setUpdateNotice("updateread");
+
+          return null;
+        }
+
+        if (remote.status !== "ok") {
+          return null;
+        }
+
+        if ((remote.data.revision || 0) <= lastRevision) {
+          setUpdateNotice("");
+
+          return null;
+        }
+
+        /* a local change appeared while the file was being read */
+        if (pushing || needsPush) {
+          pendingRemote = true;
+
+          return null;
+        }
+
+        if (!autoReloadAllowed()) {
+          setUpdateNotice("updateloop");
+
+          return null;
+        }
+
+        return applyAndReload(remote.data);
+      })
+      .catch(function () {
+        setUpdateNotice("updateapply");
+      })
+      .then(function () {
+        checkingRemote = false;
+
+        /* announcements received meanwhile are served by one more check */
+        if (pendingRemote) {
+          tryDeferred();
+        }
+      });
+  }
+
+  function handleEvent(event) {
+    var info = null;
+
+    try {
+      info = JSON.parse(event.data);
+    }
+    catch (error) {
+      return;
+    }
+
+    if (
+      !info ||
+      info.page !== pageId ||
+      typeof info.revision !== "number" ||
+      !isFinite(info.revision)
+    ) {
+      return;
+    }
+
+    if (info.revision <= lastRevision) {
+      if (updateNotice === "pending") {
+        setUpdateNotice("");
+      }
+
+      return;
+    }
+
+    pendingRemote = true;
+    tryDeferred();
+  }
+
+  function closeStream() {
+    clearTimeout(streamTimer);
+
+    if (stream) {
+      try {
+        stream.close();
+      }
+      catch (error) {
+        /* ignored */
+      }
+
+      stream = null;
+    }
+  }
+
+  function scheduleReconnect() {
+    clearTimeout(streamTimer);
+
+    if (!streamWanted || disabled || document.visibilityState !== "visible") {
+      return;
+    }
+
+    var delay = Math.min(
+      RECONNECT_BASE_MS * Math.pow(2, Math.max(0, streamFailures - 1)),
+      RECONNECT_MAX_MS
+    );
+
+    streamTimer = setTimeout(openStream, delay);
+  }
+
+  function openStream() {
+    clearTimeout(streamTimer);
+
+    if (
+      stream ||
+      !streamWanted ||
+      disabled ||
+      blocked ||
+      !pageId ||
+      typeof EventSource !== "function" ||
+      document.visibilityState !== "visible"
+    ) {
+      return;
+    }
+
+    var source;
+
+    try {
+      source = new EventSource(EVENTS_PATH + pageId, { withCredentials: false });
+    }
+    catch (error) {
+      streamFailures++;
+      setUpdateNotice("noupdates");
+
+      return;
+    }
+
+    stream = source;
+
+    source.onopen = function () {
+      if (stream !== source) {
+        return;
+      }
+
+      streamFailures = 0;
+
+      if (updateNotice === "noupdates") {
+        setUpdateNotice("");
+      }
+    };
+
+    source.addEventListener("revision", function (event) {
+      if (stream === source) {
+        handleEvent(event);
+      }
+    });
+
+    source.onerror = function () {
+      if (stream !== source) {
+        return;
+      }
+
+      /* own backoff instead of the browser's endless fixed-interval retry */
+      closeStream();
+      streamFailures++;
+
+      if (streamFailures >= STREAM_FAILS_BEFORE_NOTICE) {
+        setUpdateNotice("noupdates");
+      }
+
+      scheduleReconnect();
+    };
+  }
+
+  /* a postponed update is retried when the user stops editing or typing */
+  function bindDeferredTriggers() {
+    if (deferredBound) {
+      return;
+    }
+
+    deferredBound = true;
+
+    document.addEventListener("focusout", function () {
+      if (pendingRemote) {
+        setTimeout(tryDeferred, 0);
+      }
+    });
+
+    if (typeof MutationObserver === "function" && document.body) {
+      new MutationObserver(function () {
+        if (pendingRemote) {
+          tryDeferred();
+        }
+      }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    }
+  }
+
+  function startStream() {
+    if (disabled) {
+      return;
+    }
+
+    streamWanted = true;
+    bindDeferredTriggers();
+    openStream();
   }
 
 
@@ -754,6 +1184,13 @@
         }
 
         return "error";
+      })
+      .then(function (result) {
+        if (result !== "off") {
+          startStream();
+        }
+
+        return result;
       });
   }
 

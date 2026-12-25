@@ -4,6 +4,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.3.0] - 2026-12-25
+
+### Added
+- Browsers (or tabs) using the local server now update each other by themselves: when one saves a newer version, the others load it within a moment. The server announces the change on one idle connection per visible page (server-sent events, `GET /api/events/page1` and `/page2`, same-origin only, at most 16 at a time, only the revision number is sent), so there are no timers and no periodic requests.
+
+### Changed
+- The update waits while you are editing or typing. Notices about the automatic update state the reason and the remedy: update waiting because of an edit, local server not responding, updated data not readable, browser storage full, too many updates in a short time.
+- README files and the assistant's answers describe the automatic update.
+- The version shown in the credits is now 3.3.0.
+
 ## [3.2.0] - 2026-12-20
 
 ### Added
