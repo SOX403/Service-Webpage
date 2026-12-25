@@ -655,9 +655,10 @@ _STATE_PAGES = {"page1", "page2"}
 _STATE_SCHEMA = 1
 _data_lock = threading.Lock()
 
-# Change notifications (server-sent events). A page keeps one idle connection
-# open and is told when the saved state of its page changes, so it does not
-# have to ask periodically. Only the revision number is sent, never data.
+# Change notifications (server-sent events). A browser keeps one idle
+# connection open (/api/events, both pages; /api/events/page1 and /page2 for
+# one page) and is told when the saved state changes, so it does not have to
+# ask periodically. Only the revision number is sent, never data.
 _stream_cond = threading.Condition()
 _stream_version = {"page1": 0, "page2": 0}
 _stream_sockets = {}
@@ -1034,6 +1035,12 @@ class StatsHandler(BaseHTTPRequestHandler):
         return match.group(1) if match else None
 
     def _events_page(self, path):
+        # "/api/events" announces both pages on one connection (what the
+        # dashboard uses: one connection for the whole browser); the per-page
+        # form is kept for simple clients.
+        if path == "/api/events":
+            return "all"
+
         match = re.fullmatch(r"/api/events/(page[12])", path)
         return match.group(1) if match else None
 
@@ -1141,7 +1148,8 @@ class StatsHandler(BaseHTTPRequestHandler):
                 busy = False
                 token = next(_stream_tokens)
                 _stream_sockets[token] = self.connection
-                version = _stream_version[page]
+                pages = ("page1", "page2") if page == "all" else (page,)
+                seen = {name: _stream_version[name] for name in pages}
 
         if busy:
             self.send_response(503)
@@ -1161,29 +1169,36 @@ class StatsHandler(BaseHTTPRequestHandler):
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             self.end_headers()
 
-            def send_revision():
-                payload = json.dumps({"page": page, "revision": _current_revision(page)})
-                self.wfile.write(
-                    ("event: revision\ndata: " + payload + "\n\n").encode("ascii")
-                )
+            def send_revisions(names):
+                for name in names:
+                    payload = json.dumps({"page": name, "revision": _current_revision(name)})
+                    self.wfile.write(
+                        ("event: revision\ndata: " + payload + "\n\n").encode("ascii")
+                    )
+
                 self.wfile.flush()
 
             self.wfile.write(b"retry: 3000\n\n")
-            send_revision()
+            send_revisions(pages)
 
             while True:
                 with _stream_cond:
                     changed = _stream_cond.wait_for(
-                        lambda: _stream_version[page] != version or token in _stream_dead,
+                        lambda: token in _stream_dead
+                        or any(_stream_version[name] != seen[name] for name in pages),
                         timeout=_STREAM_HEARTBEAT_SECONDS,
                     )
-                    version = _stream_version[page]
 
                     if token in _stream_dead:
                         break
 
-                if changed:
-                    send_revision()
+                    news = [name for name in pages if _stream_version[name] != seen[name]]
+
+                    for name in news:
+                        seen[name] = _stream_version[name]
+
+                if news:
+                    send_revisions(news)
                 else:
                     # comment line: keeps the connection alive and detects a
                     # client that went away (the write then fails)

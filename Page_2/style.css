@@ -67,8 +67,11 @@ body {
     --service-height: 50px;
 
     --service-hover-space: 2px;
-    /* free space around the list so the hover glow is not cut by the scrolling box */
-    --service-glow-room: 18px;
+    /* free space around the list so the hover glow is not cut by the scrolling box;
+       vertically it stays below the space between two cards so that no slice of
+       the next card shows */
+    --service-glow-room-x: 20px;
+    --service-glow-room-y: 0px;
 }
 
 
@@ -908,9 +911,9 @@ body {
     gap:
         calc(var(--service-gap) - (var(--service-hover-space) * 2));
 
-    width: calc(100% + (var(--service-glow-room) * 2));
-    padding: var(--service-glow-room);
-    margin: calc(var(--service-glow-room) * -1);
+    width: calc(100% + (var(--service-glow-room-x) * 2));
+    padding: var(--service-glow-room-y) var(--service-glow-room-x);
+    margin: calc(var(--service-glow-room-y) * -1) calc(var(--service-glow-room-x) * -1);
 
     overflow-y: auto;
 
@@ -956,19 +959,19 @@ body:not(.edit-mode) .add-service-wrapper {
 
 .services-category .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
 }
 
 
 .ecommerce .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
 }
 
 
 .streaming .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
 }
 
 
@@ -1049,8 +1052,7 @@ body:not(.edit-mode) .add-service-wrapper {
         rgba(55, 180, 255, .85);
 
     box-shadow:
-        0 0 10px rgba(30, 150, 255, .35),
-        0 0 20px rgba(30, 150, 255, .15);
+        0 0 16px rgba(255, 255, 255, .18);
 }
 
 
@@ -1061,8 +1063,7 @@ body:not(.edit-mode) .add-service-wrapper {
         rgba(255, 175, 75, .88);
 
     box-shadow:
-        0 0 10px rgba(255, 155, 45, .38),
-        0 0 20px rgba(255, 145, 30, .16);
+        0 0 16px rgba(255, 255, 255, .18);
 }
 
 
@@ -1073,8 +1074,7 @@ body:not(.edit-mode) .add-service-wrapper {
         rgba(210, 125, 255, .88);
 
     box-shadow:
-        0 0 10px rgba(195, 105, 255, .38),
-        0 0 20px rgba(185, 90, 255, .16);
+        0 0 16px rgba(255, 255, 255, .18);
 }
 
 
@@ -1614,7 +1614,7 @@ body.edit-mode .visibility-toggle {
     body.browser-fullscreen .ecommerce .services,
     body.browser-fullscreen .streaming .services {
         height:
-            calc((var(--service-height) * 7) + (var(--service-gap) * 6) + (var(--service-hover-space) * 2) + (var(--service-glow-room) * 2));
+            calc((var(--service-height) * 7) + (var(--service-gap) * 6) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
     }
 
     body.browser-fullscreen .service-wrapper {
