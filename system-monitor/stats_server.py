@@ -42,6 +42,8 @@ import os
 import re
 import shutil
 import socket
+import itertools
+import select
 import sys
 import threading
 import time
@@ -653,6 +655,17 @@ _STATE_PAGES = {"page1", "page2"}
 _STATE_SCHEMA = 1
 _data_lock = threading.Lock()
 
+# Change notifications (server-sent events). A page keeps one idle connection
+# open and is told when the saved state of its page changes, so it does not
+# have to ask periodically. Only the revision number is sent, never data.
+_stream_cond = threading.Condition()
+_stream_version = {"page1": 0, "page2": 0}
+_stream_sockets = {}
+_stream_dead = set()
+_stream_tokens = itertools.count(1)
+_MAX_STREAMS = 16
+_STREAM_HEARTBEAT_SECONDS = 20.0
+
 
 def _load_data_dir():
     configured = os.environ.get("SERVICE_WEBPAGE_DATA_DIR")
@@ -687,6 +700,54 @@ def _read_state_bytes(page):
             return handle.read()
     except FileNotFoundError:
         return None
+
+
+def _current_revision(page):
+    try:
+        with _data_lock:
+            data = _read_state_bytes(page)
+
+        if data is None:
+            return 0
+
+        revision = json.loads(data.decode("utf-8")).get("revision", 0)
+
+        return revision if isinstance(revision, int) and not isinstance(revision, bool) \
+            and revision >= 0 else 0
+    except (OSError, ValueError, AttributeError, TypeError, RecursionError):
+        return 0
+
+
+def _sweep_streams():
+    # Called with _stream_cond held. A page that was closed or reloaded leaves
+    # its connection behind until the next write fails; here such connections
+    # are recognised at once (the peer closed: readable with no data) so they
+    # do not use up the limit. Nothing runs periodically: this only happens
+    # when a new connection arrives.
+    changed = False
+
+    for token, sock in list(_stream_sockets.items()):
+        if token in _stream_dead:
+            continue
+
+        try:
+            readable, _, _ = select.select([sock], [], [], 0)
+
+            if readable and sock.recv(1, socket.MSG_PEEK) == b"":
+                _stream_dead.add(token)
+                changed = True
+        except (OSError, ValueError):
+            _stream_dead.add(token)
+            changed = True
+
+    if changed:
+        _stream_cond.notify_all()
+
+
+def _publish_state_change(page):
+    with _stream_cond:
+        _stream_version[page] += 1
+        _stream_cond.notify_all()
 
 
 def _prune_backups(page):
@@ -829,6 +890,8 @@ def _write_state(page, incoming):
 
         os.replace(temporary, target)
 
+    _publish_state_change(page)
+
     return 200, {"ok": True, "revision": revision}
 
 
@@ -970,6 +1033,10 @@ class StatsHandler(BaseHTTPRequestHandler):
         match = re.fullmatch(r"/api/state/(page[12])", path)
         return match.group(1) if match else None
 
+    def _events_page(self, path):
+        match = re.fullmatch(r"/api/events/(page[12])", path)
+        return match.group(1) if match else None
+
     def do_OPTIONS(self):
         if not self._request_allowed():
             self._reject()
@@ -989,6 +1056,12 @@ class StatsHandler(BaseHTTPRequestHandler):
 
         if path == "/stats":
             self._send_stats()
+            return
+
+        events_page = self._events_page(path)
+
+        if events_page is not None:
+            self._stream_events(events_page)
             return
 
         if path.startswith("/api/"):
@@ -1048,6 +1121,80 @@ class StatsHandler(BaseHTTPRequestHandler):
             return
 
         self._send_json(status, payload)
+
+    def _stream_events(self, page):
+        # Same rules as the data API: only the dashboard served by this server.
+        if not self._same_origin_request():
+            self._reject()
+            return
+
+        token = None
+
+        with _stream_cond:
+            _sweep_streams()
+
+            live = sum(1 for t in _stream_sockets if t not in _stream_dead)
+
+            if live >= _MAX_STREAMS:
+                busy = True
+            else:
+                busy = False
+                token = next(_stream_tokens)
+                _stream_sockets[token] = self.connection
+                version = _stream_version[page]
+
+        if busy:
+            self.send_response(503)
+            self.send_header("Retry-After", "10")
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
+
+        try:
+            self.close_connection = True
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Service-Webpage-Api", "1")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.end_headers()
+
+            def send_revision():
+                payload = json.dumps({"page": page, "revision": _current_revision(page)})
+                self.wfile.write(
+                    ("event: revision\ndata: " + payload + "\n\n").encode("ascii")
+                )
+                self.wfile.flush()
+
+            self.wfile.write(b"retry: 3000\n\n")
+            send_revision()
+
+            while True:
+                with _stream_cond:
+                    changed = _stream_cond.wait_for(
+                        lambda: _stream_version[page] != version or token in _stream_dead,
+                        timeout=_STREAM_HEARTBEAT_SECONDS,
+                    )
+                    version = _stream_version[page]
+
+                    if token in _stream_dead:
+                        break
+
+                if changed:
+                    send_revision()
+                else:
+                    # comment line: keeps the connection alive and detects a
+                    # client that went away (the write then fails)
+                    self.wfile.write(b": keepalive\n\n")
+                    self.wfile.flush()
+        except (OSError, ValueError):
+            pass
+        finally:
+            with _stream_cond:
+                _stream_sockets.pop(token, None)
+                _stream_dead.discard(token)
 
     def _get_state(self, path):
         page = self._state_page(path)

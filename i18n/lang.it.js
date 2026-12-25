@@ -114,6 +114,11 @@
   "sync.offline": "Salvataggio su file non disponibile: le modifiche restano solo nel browser.",
   "sync.refused": "File non aggiornato: il server ha rifiutato uno stato vuoto.",
   "sync.conflict": "Il file è stato modificato altrove: ricarica la pagina per non sovrascrivere dati più recenti.",
+  "sync.pending": "Ci sono dati più recenti da un altro browser, ma stai modificando. Termina la modifica (conferma o annulla) e la pagina si aggiornerà da sola.",
+  "sync.noupdates": "Aggiornamento automatico sospeso: il server locale non risponde, quindi le modifiche degli altri browser non arrivano. Controlla che il server locale (task Service Webpage Stats) sia in esecuzione e riavvialo se serve; la connessione riprende da sola.",
+  "sync.updateread": "Aggiornamento automatico non riuscito: non è stato possibile leggere dal server i dati aggiornati. Ricarica la pagina; se si ripete, riavvia il server locale.",
+  "sync.updateloop": "Aggiornamento automatico fermato: troppi aggiornamenti in poco tempo (possibile ciclo). Ricarica la pagina a mano; se si ripete, segnala il problema.",
+  "sync.updateapply": "Aggiornamento automatico non riuscito: i dati ricevuti non sono stati salvati nel browser (spazio esaurito o dati del sito bloccati). Libera spazio o controlla le impostazioni del sito, poi ricarica la pagina.",
 
   /* Import */
   "import.title": "IMPORTA SALVATAGGIO",

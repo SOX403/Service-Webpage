@@ -533,13 +533,13 @@
 
       e("serverdown", "data",
         null,
-        ["server non raggiungibile", "server spento", "avviso server", "il server non risponde", "porta occupata", "porta gia in uso", "reload", "ricarica la pagina", "avviso di ricarica", "409", "un'altra scheda", "altra scheda ha cambiato"],
-        ["server unreachable", "server is off", "server notice", "server does not respond", "port in use", "port already", "reload", "reload the page", "reload notice", "409", "another tab", "another tab has changed"],
+        ["server non raggiungibile", "server spento", "avviso server", "il server non risponde", "porta occupata", "porta gia in uso", "reload", "ricarica la pagina", "avviso di ricarica", "409", "un'altra scheda", "altra scheda ha cambiato", "aggiornamento automatico", "non si aggiorna", "altro browser", "aggiornamento sospeso"],
+        ["server unreachable", "server is off", "server notice", "server does not respond", "port in use", "port already", "reload", "reload the page", "reload notice", "409", "another tab", "another tab has changed", "automatic update", "does not update", "other browser", "updates paused"],
         [
-          "Se il server non risponde compare un avviso e le modifiche restano nel browser fino al ritorno. Se un’altra scheda ha cambiato i dati nel frattempo ti viene chiesto di ricaricare, così non si sovrascrivono dati più recenti. Se la porta è occupata il programma si ferma e lo segnala."
+          "Se il server non risponde compare un avviso che spiega il motivo e cosa fare: le modifiche restano nel browser fino al ritorno e gli aggiornamenti degli altri browser riprendono da soli. Quando un’altra scheda o un altro browser salva dati più recenti, la pagina li carica da sola; se stai modificando aspetta che tu finisca, e se non riesce ti avvisa con il motivo. Se la porta è occupata il programma si ferma e lo segnala."
         ],
         [
-          "If the server does not respond a warning appears and the changes stay in the browser until it is back. If another tab changed the data in the meantime you are asked to reload, so newer data is not overwritten. If the port is busy the program stops and tells you."
+          "If the server does not respond a notice appears that explains the reason and what to do: the changes stay in the browser until it is back and updates from other browsers resume by themselves. When another tab or browser saves newer data the page loads it by itself; while you are editing it waits for you to finish, and if it cannot it tells you the reason. If the port is busy the program stops and tells you."
         ]),
 
       e("nerd", "data",
@@ -811,10 +811,10 @@
         ["condividere", "condivido", "condivisione", "piu computer", "altro computer", "altri computer", "altri dispositivi", "altro dispositivo", "sincronizz", "portare i miei dati", "spostare i dati", "trasferire"],
         ["share", "sharing", "more than one computer", "another computer", "other computers", "other devices", "another device", "sync", "move my data", "transfer"],
         [
-          "Non risulta una sincronizzazione automatica tra dispositivi: si esporta da una parte e si importa dall’altra, da «IMPOSTAZIONI». Il file contiene l’elenco dei tuoi servizi, quindi non pubblicarlo."
+          "Tra browser sullo stesso PC, con il server locale, i dati si aggiornano da soli. Tra dispositivi diversi non risulta una sincronizzazione automatica: si esporta da una parte e si importa dall’altra, da «IMPOSTAZIONI». Il file contiene l’elenco dei tuoi servizi, quindi non pubblicarlo."
         ],
         [
-          "There is no automatic sync between devices that I know of: you export on one side and import on the other, from “SETTINGS”. The file holds the list of your services, so do not publish it."
+          "Between browsers on the same PC, with the local server, the data updates by itself. There is no automatic sync between different devices that I know of: you export on one side and import on the other, from “SETTINGS”. The file holds the list of your services, so do not publish it."
         ]),
 
       e("price", "data",
