@@ -48,7 +48,7 @@ document.addEventListener(
 
 const PROJECT_AUTHOR = "SOX";
 const PROJECT_NAME = "Service Webpage";
-const PROJECT_VERSION = "3.3.2";
+const PROJECT_VERSION = "3.3.3";
 const PROJECT_YEAR = "2026";
 const PROJECT_ID = "SOX-SERVICE-WEBPAGE-2026";
 
@@ -4973,13 +4973,8 @@ function updateFullscreenServiceHeights() {
 
     const visibleCards = 7;
 
-    /* the list has free space around it for the hover glow (padding) */
-    const glowRoom =
-      (parseFloat(computedStyle.paddingTop) || 0) +
-      (parseFloat(computedStyle.paddingBottom) || 0);
-
     container.style.height =
-      `${(itemHeight * visibleCards) - gap + glowRoom}px`;
+      `${(itemHeight * visibleCards) - gap}px`;
   });
 }
 
@@ -5374,4 +5369,83 @@ if (nerdStatsToggle) {
   }
 
   queue();
+})();
+
+
+/* =========================================================
+   Hover glow: drawn by one layer outside the scrolling list
+   (a shadow inside the list would be cut by its box)
+========================================================= */
+(function () {
+  "use strict";
+
+  const layer = document.createElement("div");
+  layer.className = "service-glow-layer";
+  layer.setAttribute("aria-hidden", "true");
+
+  let card = null;
+  let frame = 0;
+
+  function attach() {
+    if (!layer.isConnected && document.body) {
+      document.body.appendChild(layer);
+    }
+  }
+
+  function hide() {
+    card = null;
+    layer.classList.remove("is-visible");
+
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+
+  function place() {
+    frame = 0;
+
+    if (!card || !card.isConnected) {
+      hide();
+      return;
+    }
+
+    const box = card.getBoundingClientRect();
+
+    if (box.width > 1 && box.height > 1) {
+      layer.style.left = box.left + "px";
+      layer.style.top = box.top + "px";
+      layer.style.width = box.width + "px";
+      layer.style.height = box.height + "px";
+      layer.style.borderRadius = getComputedStyle(card).borderRadius;
+      layer.classList.add("is-visible");
+    }
+    else {
+      layer.classList.remove("is-visible");
+    }
+
+    frame = requestAnimationFrame(place);
+  }
+
+  document.addEventListener("mouseover", function (event) {
+    const target = event.target;
+    const next = target && target.closest ? target.closest(".service") : null;
+
+    if (!next) {
+      hide();
+      return;
+    }
+
+    if (next !== card) {
+      attach();
+      card = next;
+
+      if (!frame) {
+        frame = requestAnimationFrame(place);
+      }
+    }
+  });
+
+  document.addEventListener("mouseleave", hide);
+  window.addEventListener("blur", hide);
 })();

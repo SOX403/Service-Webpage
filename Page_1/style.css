@@ -53,11 +53,6 @@ body {
     --service-height: 50px;
     /* Hover */
     --service-hover-space: 2px;
-    /* free space around the list so the hover glow is not cut by the scrolling box;
-       vertically it stays below the space between two cards so that no slice of
-       the next card shows */
-    --service-glow-room-x: 20px;
-    --service-glow-room-y: 0px;
 }
 
 /* =========================
@@ -718,8 +713,6 @@ body {
 ========================= */
 .services-wrapper {
     position: relative;
-    /* keeps the negative margins of the list inside this box */
-    display: flow-root;
     width: calc(100% + 28px);
     padding-right: 28px;
 }
@@ -729,9 +722,7 @@ body {
     flex-direction: column;
     gap:
         calc(var(--service-gap) - (var(--service-hover-space) * 2));
-    width: calc(100% + (var(--service-glow-room-x) * 2));
-    padding: var(--service-glow-room-y) var(--service-glow-room-x);
-    margin: calc(var(--service-glow-room-y) * -1) calc(var(--service-glow-room-x) * -1);
+    width: 100%;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
@@ -767,17 +758,17 @@ body:not(.edit-mode) .add-service-wrapper {
 ========================= */
 .gaming .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2));
 }
 
 .utility .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2));
 }
 
 .social .services {
     height:
-        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
+        calc((var(--service-height) * 5) + (var(--service-gap) * 4) + (var(--service-hover-space) * 2));
 }
 
 /* =========================
@@ -817,8 +808,6 @@ body:not(.edit-mode) .add-service-wrapper {
         rgba(255, 255, 255, .12);
     transform:
         translateY(-2px);
-    box-shadow:
-        0 0 16px rgba(255, 255, 255, .18);
     color: #e8faff;
 }
 
@@ -1201,9 +1190,6 @@ body.edit-mode .visibility-toggle {
     .services {
         gap:
             var(--service-gap);
-        width: 100%;
-        padding: 0;
-        margin: 0;
     }
 
     .service-wrapper {
@@ -1470,7 +1456,7 @@ body.edit-mode .visibility-toggle {
     body.browser-fullscreen .utility .services,
     body.browser-fullscreen .social .services {
         height:
-            calc((var(--service-height) * 7) + (var(--service-gap) * 6) + (var(--service-hover-space) * 2) + (var(--service-glow-room-y) * 2));
+            calc((var(--service-height) * 7) + (var(--service-gap) * 6) + (var(--service-hover-space) * 2));
     }
 
     body.browser-fullscreen .service-wrapper {
@@ -2650,4 +2636,27 @@ html:not(.using-keyboard) .settings-button *:focus-visible {
         calc(100% - 32px) 1px,
         calc(100% - 32px) 1px,
         calc(100% - 32px) 1px;
+}
+
+/* =========================
+   HOVER GLOW LAYER
+   The glow of a hovered card is drawn by one layer outside the scrolling
+   list, so it spreads freely on all sides and is never cut by the list.
+========================= */
+.service-glow-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity .25s ease;
+    box-shadow:
+        0 0 8px rgba(255, 255, 255, .22);
+}
+
+.service-glow-layer.is-visible {
+    opacity: 1;
 }
