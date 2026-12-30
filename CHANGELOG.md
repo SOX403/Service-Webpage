@@ -4,6 +4,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.4.1] - 2026-12-30
+
+### Fixed
+- The panel, the cards and the final message of the logo check used a different font from the other dialogs (the root page did not load the fonts that the pages load for their own dialogs). The root page now loads Orbitron and Oxanium from the same address as the pages, and the panel, the cards, the buttons and the messages use the same fonts, sizes and colours as the other dialogs.
+
+### Changed
+- When all the logos have been fixed, the final message is only "The errors have been resolved." with the Close button (title and second sentence removed).
+- The version shown in the credits is now 3.4.1.
+
 ## [3.4.0] - 2026-12-30
 
 ### Added
