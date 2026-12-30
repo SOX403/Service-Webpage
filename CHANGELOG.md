@@ -4,6 +4,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.4.0] - 2026-12-30
+
+### Added
+- Automatic check of the service logos. When a logo does not load (wrong or changed address, unreachable site, empty or invalid address) the dashboard shows, once after loading, a panel in the centre of the screen with the names of the services and the page of each one; the background is dimmed like in the other dialogs. "Fix later" closes it and leaves a small notice at the bottom left; "Edit" opens one card per service, with a preview of the new logo, SAVE (saves the logo address and moves to the next card) and an x that discards the change for that service. A service whose logo is still not fixed stays reported. The check only watches the images the pages already load (no extra request) and cannot tell that a logo loads but is a different picture.
+- New files: `shared/logo-check.js` (page side), `shared/notices.js` (notices, panel and cards on the root page).
+
+### Changed
+- Only one notice is shown at a time, at the bottom left, from the most to the least important: the red notices about saving and synchronisation first, then the orange notice about the logos. The small x inside the notice closes it and shows the next one. A closed notice comes back if the problem changes or when the page is reloaded, and disappears by itself when the problem is solved. The red notice is now drawn by the root page (it was drawn inside each page); a page opened on its own still draws it itself.
+- The version shown in the credits is now 3.4.0.
+
 ## [3.3.3] - 2026-12-26
 
 ### Fixed

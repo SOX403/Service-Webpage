@@ -314,6 +314,23 @@
     return "";
   }
 
+  var lastText = "";
+
+  function isFramed() {
+    return window.parent && window.parent !== window;
+  }
+
+  function postNotice() {
+    try {
+      window.parent.postMessage(
+        { type: "service-webpage-sync-notice", page: pageId, text: lastText },
+        "*"
+      );
+    } catch (error) {
+      /* The root page is not reachable. */
+    }
+  }
+
   function setStatus(status) {
     currentStatus = status;
 
@@ -324,6 +341,23 @@
     document.documentElement.setAttribute("data-file-sync", status);
 
     var text = statusText(status) || statusText(updateNotice);
+
+    /*
+       Inside the dashboard (index.html) the notice is shown by the root page,
+       which keeps one notice at a time and can close it. The page only reports
+       its text. Opened on its own, the page draws the badge itself.
+    */
+    if (isFramed()) {
+      lastText = text || "";
+
+      postNotice();
+
+      if (badge) {
+        badge.style.display = "none";
+      }
+
+      return;
+    }
 
     if (!text) {
       if (badge) {
@@ -1517,6 +1551,11 @@
 
   window.FileSync = {
     init: init,
+    repostNotice: function () {
+      if (isFramed()) {
+        postNotice();
+      }
+    },
     flush: function () {
       clearTimeout(pushTimer);
 
