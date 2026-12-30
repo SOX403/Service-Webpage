@@ -536,10 +536,21 @@
         ["server non raggiungibile", "server spento", "avviso server", "il server non risponde", "porta occupata", "porta gia in uso", "reload", "ricarica la pagina", "avviso di ricarica", "409", "un'altra scheda", "altra scheda ha cambiato", "aggiornamento automatico", "non si aggiorna", "altro browser", "aggiornamento sospeso"],
         ["server unreachable", "server is off", "server notice", "server does not respond", "port in use", "port already", "reload", "reload the page", "reload notice", "409", "another tab", "another tab has changed", "automatic update", "does not update", "other browser", "updates paused"],
         [
-          "Se il server non risponde compare un avviso che spiega il motivo e cosa fare: le modifiche restano nel browser fino al ritorno e gli aggiornamenti degli altri browser riprendono da soli. Quando un’altra scheda o un altro browser salva dati più recenti, la pagina li carica da sola; se stai modificando aspetta che tu finisca, e se non riesce ti avvisa con il motivo. Se la porta è occupata il programma si ferma e lo segnala."
+          "Se il server non risponde compare un avviso che spiega il motivo e cosa fare: le modifiche restano nel browser fino al ritorno e gli aggiornamenti degli altri browser riprendono da soli. Quando un’altra scheda o un altro browser salva dati più recenti, la pagina li carica da sola; se stai modificando aspetta che tu finisca, e se non riesce ti avvisa con il motivo. Se la porta è occupata il programma si ferma e lo segnala. Gli avvisi compaiono uno alla volta in basso a sinistra, in ordine di priorità. La × piccola li chiude; se il problema resta, tornano dopo aver ricaricato la pagina."
         ],
         [
-          "If the server does not respond a notice appears that explains the reason and what to do: the changes stay in the browser until it is back and updates from other browsers resume by themselves. When another tab or browser saves newer data the page loads it by itself; while you are editing it waits for you to finish, and if it cannot it tells you the reason. If the port is busy the program stops and tells you."
+          "If the server does not respond a notice appears that explains the reason and what to do: the changes stay in the browser until it is back and updates from other browsers resume by themselves. When another tab or browser saves newer data the page loads it by itself; while you are editing it waits for you to finish, and if it cannot it tells you the reason. If the port is busy the program stops and tells you. Notices appear one at a time at the bottom left, in order of priority. The small × closes them; if the problem remains, they come back after reloading the page."
+        ]),
+
+      e("logocheck", "data",
+        null,
+        ["logo non caricato", "loghi non caricati", "logo non si carica", "logo non si vede", "icona non si carica", "icona mancante", "controllo loghi", "avviso loghi", "pannello loghi", "correggi in seguito", "logo rotto", "avviso arancione"],
+        ["logo not loading", "logos not loading", "logo does not load", "logo missing", "icon not loading", "missing icon", "logo check", "logo notice", "logo panel", "fix later", "broken logo", "orange notice"],
+        [
+          "Se un logo non si carica, dopo il caricamento compare un pannello al centro con i nomi dei servizi interessati e la loro pagina. «Correggi in seguito» lo chiude e lascia un avviso arancione in basso a sinistra; «Modifica» apre una scheda per ogni servizio, con l’anteprima del nuovo logo, «Salva» per passare al successivo e una × per rimandare quel servizio. Quando tutti i loghi sono corretti l’avviso sparisce da solo."
+        ],
+        [
+          "If a logo does not load, after the page has loaded a panel appears in the centre with the names of the affected services and their page. “Fix later” closes it and leaves an orange notice at the bottom left; “Edit” opens one card for each service, with a preview of the new logo, “Save” to go to the next one and an × to postpone that service. When all the logos are correct the notice disappears by itself."
         ]),
 
       e("nerd", "data",

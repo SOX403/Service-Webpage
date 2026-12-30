@@ -4,6 +4,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 Versions 1.0.0 to 2.0.0 were private development versions and were never published. Their entries were reconstructed by comparing the archived copies of each version; dates are the date of the most recent file in each copy.
 
+## [3.4.2] - 2026-12-30
+
+### Fixed
+- The panel, the cards and the final message of the logo check now have the same spacing and the same buttons as the confirmation dialog: 18 px between title and text, 25 px between text and buttons, the same padding, and buttons of the same size (the Close button was too large). The count circle and the warning triangle are redrawn: the number is centred in the circle and the exclamation mark is centred in the triangle (its dot was not visible).
+
+### Added
+- Info button at the end of the red notices (saving problems and paused automatic update), same look as the info button of the dashboard and without the cyan hover. It opens, inside the notice and under the text, the detail of the problem (for example "HTTP 409 · refused_empty_state") and what to check. The notice text and the detail follow the language when it is changed.
+- Chatbot: new answer about the logo check and a sentence in the notices answer (one notice at a time, in order of priority, the small x closes it).
+
+### Changed
+- Shorter, generic texts for the notices, which now only say what happens: the changes could not be saved and will not be available in other browsers; changes rejected because the server did not accept the save; automatic updates paused because the changes of other browsers are not synchronised. The specifics moved into the detail.
+- The version shown in the credits is now 3.4.2.
+
 ## [3.4.1] - 2026-12-30
 
 ### Fixed
