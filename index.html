@@ -27,6 +27,10 @@
     <script src="i18n/lang.en.js"></script>
     <script src="i18n/i18n.js"></script>
 
+    <!-- Notices (sync notices and logos that do not load). Placed in <head> so the
+         message listener is ready before the iframes send their first message. -->
+    <script src="shared/notices.js"></script>
+
     <!-- Language router: keeps the chosen language and forwards it to both pages.
          Placed in <head> so it is ready before the iframes send their first message. -->
     <script>
@@ -932,6 +936,15 @@
     page1.addEventListener("load", revealNavigation);
     window.setTimeout(revealNavigation, 3000);
 
+        /* The switch bar goes behind a dialog opened by a page or by the notices. */
+        let pageModalOpen = false;
+        let noticeModalOpen = false;
+
+        function applyNavigationLayer() {
+            navigation.style.zIndex =
+                pageModalOpen || noticeModalOpen ? "-1" : "900";
+        }
+
         window.addEventListener(
                 "message",
                 event => {
@@ -945,18 +958,21 @@
                         return;
                     }
 
-                    if (event.data.open) {
+                    pageModalOpen = event.data.open === true;
 
-                        navigation.style.zIndex = "-1";
+                    applyNavigationLayer();
 
-                    } else {
-
-                        navigation.style.zIndex = "900";
-
-                    }
+                    window.Notices.setPageModalOpen(pageModalOpen);
 
                 }
             );
+
+        window.Notices.init({
+            onModal: open => {
+                noticeModalOpen = open === true;
+                applyNavigationLayer();
+            }
+        });
 
         const nodeLeft = document.getElementById("switch-node-left");
         const nodeRight = document.getElementById("switch-node-right");

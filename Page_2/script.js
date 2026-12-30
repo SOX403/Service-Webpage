@@ -48,7 +48,7 @@ document.addEventListener(
 
 const PROJECT_AUTHOR = "SOX";
 const PROJECT_NAME = "Service Webpage";
-const PROJECT_VERSION = "3.3.3";
+const PROJECT_VERSION = "3.4.0";
 const PROJECT_YEAR = "2026";
 const PROJECT_ID = "SOX-SERVICE-WEBPAGE-2026";
 
@@ -868,6 +868,10 @@ function getServicesForSection(
 
 function rerenderAllServices() {
 
+  if (window.LogoCheck) {
+    window.LogoCheck.reset();
+  }
+
   document
     .querySelectorAll(
       ".services"
@@ -1404,8 +1408,19 @@ function renderServices(
         );
 
 
-      image.src =
-        safeIconUrl(service.icon);
+      /* Sets the logo and reports it to the root page if it does not load. */
+      if (window.LogoCheck) {
+        window.LogoCheck.track(
+          image,
+          service.name,
+          serviceLabel(service),
+          safeIconUrl(service.icon),
+          service.icon,
+          !isHidden
+        );
+      } else {
+        image.src = safeIconUrl(service.icon);
+      }
 
 
       image.alt = serviceLabel(service);
@@ -3160,6 +3175,49 @@ function safeLinkUrl(value) {
 
 function safeIconUrl(value) {
   return importIsValidIcon(value) ? value : "";
+}
+
+/*
+   Saves a new logo address for one service (asked by the root page from the
+   "logo not loaded" correction cards). Only the logo changes; name, address
+   and the logo enhancement keep their current values.
+   Returns { ok } or { ok: false, error: <language key> }.
+*/
+function applyLogoFix(serviceId, icon) {
+  const service = getAllDefinedServices()[serviceId];
+
+  if (!service || deletedServices.includes(serviceId)) {
+    return { ok: false, error: "logo.err.gone" };
+  }
+
+  const value = String(icon || "").trim();
+
+  if (!value) {
+    return { ok: false, error: "error.fillAll" };
+  }
+
+  if (!importIsValidIcon(value)) {
+    return { ok: false, error: "error.invalidIcon" };
+  }
+
+  editedServices[serviceId] = {
+    name: serviceLabel(service),
+    url: service.url,
+    icon: value,
+    ...(typeof service.enhanced === "boolean"
+      ? { enhanced: service.enhanced }
+      : {}),
+  };
+
+  saveEditedServices();
+
+  rerenderAllServices();
+
+  return { ok: true };
+}
+
+if (window.LogoCheck) {
+  window.LogoCheck.setFixHandler(applyLogoFix);
 }
 
 /* Returns { error, values } or { entries, skipped, tombstones, date }. */
