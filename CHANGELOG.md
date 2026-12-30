@@ -11,6 +11,7 @@ Versions 1.0.0 to 2.0.0 were private development versions and were never publish
 
 ### Changed
 - When all the logos have been fixed, the final message is only "The errors have been resolved." with the Close button (title and second sentence removed).
+- `provenance/VERIFY.md` now states that the evidence files are produced only for versions published as a GitHub Release; intermediate versions have a signed commit and a signed tag only.
 - The version shown in the credits is now 3.4.1.
 
 ## [3.4.0] - 2026-12-30

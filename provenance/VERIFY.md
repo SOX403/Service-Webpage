@@ -20,6 +20,8 @@ For `v3.3.3`, six text files (`.gitattributes`, `.gitignore`, `LICENSE`, `Page_2
 
 The evidence for `v3.3.0`, `v3.3.1` and `v3.3.2` (34 files each) is kept in the history of this folder (commits `4d5195d`, `0b7b611` and `59377c8`); no GitHub Release was published for them.
 
+From version 3.4.1 on, this evidence (`SHA256SUMS`, its signature and its OpenTimestamps proof) is produced only for versions published as a GitHub Release. Intermediate versions have a signed commit and a signed tag (`vX.Y.Z`) and no evidence files here. The files in this folder always refer to the latest release, not to the latest commit of `main`.
+
 ## 1. Verify the signature
 
 Requires OpenSSH (`ssh-keygen`). Run inside this folder:
