@@ -1,10 +1,10 @@
 # Provenance and verification
 
-This folder documents the integrity and authorship evidence for release **v3.3.3**.
+This folder documents the integrity and authorship evidence for release **v3.4.0**.
 
 | File | Content |
 |---|---|
-| `SHA256SUMS` | SHA-256 hash of each of the 34 files of the tagged tree `v3.3.3` (`sha256sum` format) |
+| `SHA256SUMS` | SHA-256 hash of each of the 36 files of the tagged tree `v3.4.0` (`sha256sum` format) |
 | `SHA256SUMS.sig` | SSH signature (namespace `file`) of `SHA256SUMS` |
 | `allowed_signers` | Public key used for the signature (public key only) |
 | `SHA256SUMS.ots` | OpenTimestamps proof for `SHA256SUMS` |
@@ -12,9 +12,11 @@ This folder documents the integrity and authorship evidence for release **v3.3.3
 | `COMMITMENT.txt.ots` | OpenTimestamps proof for `COMMITMENT.txt` |
 | `SHA256SUMS_versioni.txt` / `.ots` | Hash list of an archive of earlier versions (the archive itself is not published) and its OpenTimestamps proof |
 
-The hashes in `SHA256SUMS` refer to the tree at tag `v3.3.3`. Files on `main` that changed after the tag will not match.
+The hashes in `SHA256SUMS` refer to the tree at tag `v3.4.0`, as contained in the source archive of the tag (text files with LF line endings; `.bat` and `.ps1` files with CRLF, as set in `.gitattributes`). Files on `main` that changed after the tag will not match.
 
-The evidence for the earlier releases `v3.2.0` (34 files), `v3.1.1` (30 files), `v3.1.0` (29 files) and `v3.0.1` (27 files) remains attached to their own GitHub Releases.
+The evidence for the earlier releases `v3.3.3` (34 files), `v3.2.0` (34 files), `v3.1.1` (30 files), `v3.1.0` (29 files) and `v3.0.1` (27 files) remains attached to their own GitHub Releases.
+
+For `v3.3.3`, six text files (`.gitattributes`, `.gitignore`, `LICENSE`, `Page_2/fonts/OFL.txt`, `shared/favicon.svg`, `system-monitor/config.example.json`) were hashed with CRLF line endings: with the source archive of that tag `sha256sum -c` reports FAILED for those six files only; the other 28 report OK.
 
 The evidence for `v3.3.0`, `v3.3.1` and `v3.3.2` (34 files each) is kept in the history of this folder (commits `4d5195d`, `0b7b611` and `59377c8`); no GitHub Release was published for them.
 
@@ -30,7 +32,7 @@ Expected output: `Good "file" signature for SOX403 with ED25519 key SHA256:U8XB0
 
 ## 2. Verify the files of the release
 
-1. Download the source archive of tag `v3.3.3` from the GitHub Release and extract it.
+1. Download the source archive of tag `v3.4.0` from the GitHub Release and extract it.
 2. Run from inside the extracted folder, with the path of `SHA256SUMS` adjusted:
 
 ```
