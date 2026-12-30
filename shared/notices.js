@@ -875,10 +875,10 @@
     });
 
     var box = h("div", { class: "swn-panel swn-done", role: "status" }, [
-      h("div", { class: "swn-title swn-title-sm", text: left ? t("logo.done") : t("logo.fixed") }),
+      left ? h("div", { class: "swn-title", text: t("logo.done") }) : null,
       h("p", {
-        class: "swn-text swn-text-sm",
-        text: left ? t("logo.errors", { n: left }) : t("logo.fixed.text")
+        class: "swn-text",
+        text: left ? t("logo.errors", { n: left }) : t("logo.fixed")
       }),
       close
     ]);
@@ -1077,22 +1077,20 @@
     ".swn-banner-main{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 38px 0 16px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}",
     ".swn-x{position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:15px/1 system-ui,sans-serif;cursor:pointer;}",
     ".swn-icon{display:inline-flex;color:#ffc66b;}",
-    ".swn-layer{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(0,5,15,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:Oxanium,Consolas,monospace;color:#e8faff;}",
+    ".swn-layer{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(0,5,15,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:'Oxanium',Consolas,monospace;color:#e8faff;}",
     ".swn-layer.swn-on{opacity:1;}",
     ".swn-panel{box-sizing:border-box;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px 32px;border-radius:18px;border:1px solid rgba(255,198,107,.5);background:linear-gradient(135deg,rgba(10,30,60,.92),rgba(3,12,30,.96));box-shadow:0 0 20px rgba(255,170,60,.14),0 0 60px rgba(0,100,255,.15);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;}",
     ".swn-done{width:min(360px,100%);padding:20px 26px;gap:8px;border-color:rgba(120,220,255,.4);}",
     ".swn-head{display:flex;align-items:center;justify-content:center;gap:10px;}",
-    ".swn-title{font-size:17px;font-weight:600;}",
-    ".swn-title-sm{font-size:16px;}",
+    ".swn-title{font-family:'Orbitron',Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c9f8ff;text-shadow:0 0 8px rgba(0,220,255,.55);}",
     ".swn-pill{padding:1px 9px;border-radius:999px;background:rgba(255,198,107,.18);color:#ffc66b;font-size:12px;}",
-    ".swn-text{margin:0;max-width:520px;font-size:14px;line-height:1.55;color:rgba(232,250,255,.9);}",
-    ".swn-text-sm{margin:0 0 8px;}",
+    ".swn-text{margin:0;max-width:520px;font-family:'Oxanium',Consolas,monospace;font-size:13px;line-height:1.6;color:rgba(232,250,255,.85);}",
     ".swn-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:140px;overflow:auto;}",
     ".swn-chip{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(120,220,255,.25);font-size:13px;}",
     ".swn-chip-page{padding-left:8px;border-left:1px solid rgba(120,220,255,.3);font-size:12px;color:rgba(200,235,255,.7);white-space:nowrap;}",
     ".swn-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:4px;}",
-    ".swn-btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid rgba(120,220,255,.35);background:transparent;color:#e8faff;font:13px Oxanium,Consolas,monospace;cursor:pointer;}",
-    ".swn-primary{padding:0 28px;border-color:rgba(120,220,255,.6);background:rgba(120,220,255,.16);}",
+    ".swn-btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:rgba(232,250,255,.85);font-family:'Orbitron',Consolas,monospace;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}",
+    ".swn-primary{padding:0 28px;border-color:rgba(0,210,255,.55);background:rgba(0,180,255,.14);color:#c9f8ff;box-shadow:0 0 12px rgba(0,180,255,.12);}",
     ".swn-btn:disabled{opacity:.5;cursor:default;}",
     ".swn-btn:focus-visible,.swn-x:focus-visible,.swn-banner-main:focus-visible,.swn-close:focus-visible,.swn-arrow:focus-visible,.swn-input:focus-visible{outline:2px solid #7ee8ff;outline-offset:2px;}",
     ".swn-cards{position:relative;width:100%;}",
@@ -1101,7 +1099,7 @@
     ".swn-card{flex:none;width:var(--swn-cw);box-sizing:border-box;padding:20px 24px;border-radius:18px;border:1px solid rgba(120,220,255,.45);background:linear-gradient(135deg,rgba(10,30,60,.94),rgba(3,12,30,.97));box-shadow:0 0 20px rgba(0,180,255,.15),0 0 60px rgba(0,100,255,.12);transition:opacity .35s ease;}",
     ".swn-card-off{opacity:.35;pointer-events:none;}",
     ".swn-card-head{display:flex;align-items:center;gap:12px;}",
-    ".swn-name{font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}",
+    ".swn-name{font-family:'Orbitron',Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:1px;color:#c9f8ff;text-shadow:0 0 8px rgba(0,220,255,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}",
     ".swn-spacer{flex:1;}",
     ".swn-counter{font-size:13px;color:rgba(200,235,255,.8);white-space:nowrap;}",
     ".swn-close{width:44px;height:44px;margin:-8px -10px -8px 0;border:0;border-radius:10px;background:transparent;color:#e8faff;font:22px/1 system-ui,sans-serif;cursor:pointer;}",
@@ -1134,6 +1132,14 @@
     if (bannerHost) {
       return;
     }
+
+    /* Same fonts (and same address) the pages already load for their own
+       dialogs, so the panels look like the other modals of the dashboard. */
+    var fonts = document.createElement("link");
+
+    fonts.rel = "stylesheet";
+    fonts.href = "https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Oxanium:wght@400;500;600&display=swap";
+    document.head.appendChild(fonts);
 
     var style = document.createElement("style");
 
