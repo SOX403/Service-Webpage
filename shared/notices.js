@@ -53,6 +53,8 @@
 
   var state = {
     sync: { 1: "", 2: "" },
+    syncDetail: { 1: "", 2: "" },
+    detailOpen: {},
     reports: { 1: null, 2: null },
     dismissed: {},
     panelOpen: false,
@@ -112,8 +114,9 @@
 
     wrap.innerHTML =
       '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" ' +
-      'fill="none" stroke="currentColor" stroke-width="2">' +
-      '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5M12 18h.01"/></svg>';
+      'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 11v4"/>' +
+      '<circle cx="12" cy="18.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
     return wrap;
   }
@@ -191,7 +194,7 @@
 
       if (text && !seen[text]) {
         seen[text] = true;
-        items.push({ kind: "sync", key: "sync:" + text, text: text });
+        items.push({ kind: "sync", key: "sync:" + text, text: text, detail: state.syncDetail[page] || "" });
       }
     });
 
@@ -226,6 +229,12 @@
     Object.keys(state.dismissed).forEach(function (key) {
       if (!alive[key]) {
         delete state.dismissed[key];
+      }
+    });
+
+    Object.keys(state.detailOpen).forEach(function (key) {
+      if (!alive[key]) {
+        delete state.detailOpen[key];
       }
     });
 
@@ -266,12 +275,48 @@
     });
 
     if (notice.kind === "sync") {
-      bannerHost.appendChild(
-        h("div", { class: "swn-banner swn-red", role: "status" }, [
-          h("span", { text: notice.text }),
-          close
-        ])
-      );
+      var parts = [h("span", { text: notice.text })];
+
+      if (notice.detail) {
+        var opened = state.detailOpen[notice.key] === true;
+
+        /* Same info button as the one of the add service dialog; it opens the detail under the text. */
+        parts.push(
+          h("button", {
+            type: "button",
+            class: "swn-info",
+            "aria-label": t("notice.info"),
+            "aria-expanded": opened ? "true" : "false",
+            text: "!",
+            onclick: function () {
+              state.detailOpen[notice.key] = !opened;
+              render();
+
+              var again = bannerHost.querySelector(".swn-info");
+
+              if (again) {
+                again.focus();
+              }
+            }
+          })
+        );
+
+        if (opened) {
+          parts.push(
+            h(
+              "div",
+              { class: "swn-detail" },
+              notice.detail.split("\n").map(function (line) {
+                return h("div", { text: line });
+              })
+            )
+          );
+        }
+      }
+
+      parts.push(close);
+
+      bannerHost.appendChild(h("div", { class: "swn-banner swn-red", role: "status" }, parts));
 
       return;
     }
@@ -1003,6 +1048,7 @@
 
     if (data.type === SYNC_TYPE) {
       state.sync[page] = cleanText(data.text, MAX_TEXT);
+      state.syncDetail[page] = cleanText(data.detail, MAX_TEXT);
       render();
       return;
     }
@@ -1073,26 +1119,33 @@
     ".swn-host{position:fixed;left:16px;bottom:16px;z-index:2100;max-width:calc(100vw - 32px);}",
     ".swn-banner{position:relative;box-sizing:border-box;}",
     ".swn-red{max-width:min(420px,calc(100vw - 32px));padding:8px 34px 8px 12px;border:1px solid rgba(255,120,100,.6);border-radius:8px;background:rgba(20,8,8,.88);color:#ffb4a8;font:12px/1.4 system-ui,sans-serif;}",
+    ".swn-info{width:13px;height:13px;padding:0;box-sizing:border-box;position:relative;top:-1px;margin-left:5px;vertical-align:baseline;display:inline-block;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;font:700 10px/11px Arial,'Liberation Sans',sans-serif;-webkit-text-fill-color:transparent;text-align:center;cursor:pointer;transition:background-color .2s ease,transform .2s ease;}",
+    ".swn-info::after{content:'';position:absolute;inset:-1px;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M7.057 7.92H5.934L5.777 3.12H7.213ZM5.777 10V8.682H7.184V10Z'/%3E%3C/svg%3E\") center / contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M7.057 7.92H5.934L5.777 3.12H7.213ZM5.777 10V8.682H7.184V10Z'/%3E%3C/svg%3E\") center / contain no-repeat;pointer-events:none;}",
+    ".swn-info:hover{background:rgba(255,180,168,.14);transform:scale(1.06);}",
+    ".swn-detail{margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,120,100,.35);font:inherit;color:rgba(255,180,168,.85);}",
+    ".swn-detail div+div{margin-top:4px;}",
     ".swn-orange{border:1px solid rgba(255,198,107,.65);border-radius:12px;background:rgba(20,14,6,.9);color:#ffc66b;font:13px Oxanium,Consolas,monospace;}",
     ".swn-banner-main{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 38px 0 16px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}",
     ".swn-x{position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:15px/1 system-ui,sans-serif;cursor:pointer;}",
-    ".swn-icon{display:inline-flex;color:#ffc66b;}",
+    ".swn-icon{display:inline-flex;align-items:center;justify-content:center;color:#ffc66b;}",
     ".swn-layer{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(0,5,15,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:'Oxanium',Consolas,monospace;color:#e8faff;}",
     ".swn-layer.swn-on{opacity:1;}",
-    ".swn-panel{box-sizing:border-box;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px 32px;border-radius:18px;border:1px solid rgba(255,198,107,.5);background:linear-gradient(135deg,rgba(10,30,60,.92),rgba(3,12,30,.96));box-shadow:0 0 20px rgba(255,170,60,.14),0 0 60px rgba(0,100,255,.15);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;}",
-    ".swn-done{width:min(360px,100%);padding:20px 26px;gap:8px;border-color:rgba(120,220,255,.4);}",
-    ".swn-head{display:flex;align-items:center;justify-content:center;gap:10px;}",
+    ".swn-panel{box-sizing:border-box;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px;border-radius:18px;border:1px solid rgba(255,198,107,.5);background:linear-gradient(135deg,rgba(10,30,60,.92),rgba(3,12,30,.96));box-shadow:0 0 20px rgba(255,170,60,.14),0 0 60px rgba(0,100,255,.15);text-align:center;display:flex;flex-direction:column;align-items:center;gap:0;}",
+    ".swn-done{width:min(360px,100%);border-color:rgba(120,220,255,.4);}",
+    ".swn-done .swn-title{margin:0 0 18px;}",
+    ".swn-head{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px;}",
     ".swn-title{font-family:'Orbitron',Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c9f8ff;text-shadow:0 0 8px rgba(0,220,255,.55);}",
-    ".swn-pill{padding:1px 9px;border-radius:999px;background:rgba(255,198,107,.18);color:#ffc66b;font-size:12px;}",
+    ".swn-pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:rgba(255,198,107,.18);color:#ffc66b;font-family:'Oxanium',Consolas,monospace;font-size:12px;font-weight:600;line-height:1;text-box:trim-both cap alphabetic;}",
+    ".swn-done .swn-text+.swn-btn{margin-top:25px;}",
     ".swn-text{margin:0;max-width:520px;font-family:'Oxanium',Consolas,monospace;font-size:13px;line-height:1.6;color:rgba(232,250,255,.85);}",
-    ".swn-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:140px;overflow:auto;}",
+    ".swn-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:140px;overflow:auto;margin-top:16px;}",
     ".swn-chip{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(120,220,255,.25);font-size:13px;}",
     ".swn-chip-page{padding-left:8px;border-left:1px solid rgba(120,220,255,.3);font-size:12px;color:rgba(200,235,255,.7);white-space:nowrap;}",
-    ".swn-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:4px;}",
-    ".swn-btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:rgba(232,250,255,.85);font-family:'Orbitron',Consolas,monospace;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}",
-    ".swn-primary{padding:0 28px;border-color:rgba(0,210,255,.55);background:rgba(0,180,255,.14);color:#c9f8ff;box-shadow:0 0 12px rgba(0,180,255,.12);}",
+    ".swn-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:25px;}",
+    ".swn-btn{min-width:120px;padding:11px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:rgba(232,250,255,.85);font-family:'Orbitron',Consolas,monospace;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}",
+    ".swn-primary{border-color:rgba(0,210,255,.55);background:rgba(0,180,255,.14);color:#c9f8ff;box-shadow:0 0 12px rgba(0,180,255,.12);}",
     ".swn-btn:disabled{opacity:.5;cursor:default;}",
-    ".swn-btn:focus-visible,.swn-x:focus-visible,.swn-banner-main:focus-visible,.swn-close:focus-visible,.swn-arrow:focus-visible,.swn-input:focus-visible{outline:2px solid #7ee8ff;outline-offset:2px;}",
+    ".swn-btn:focus-visible,.swn-x:focus-visible,.swn-banner-main:focus-visible,.swn-info:focus-visible,.swn-close:focus-visible,.swn-arrow:focus-visible,.swn-input:focus-visible{outline:2px solid #7ee8ff;outline-offset:2px;}",
     ".swn-cards{position:relative;width:100%;}",
     ".swn-viewport{position:relative;width:100%;height:290px;overflow:hidden;touch-action:pan-y;--swn-cw:600px;}",
     ".swn-track{position:absolute;left:0;top:10px;display:flex;gap:24px;transition:transform .35s ease;}",

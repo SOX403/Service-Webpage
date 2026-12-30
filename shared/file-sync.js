@@ -91,6 +91,9 @@
 
   var currentStatus = "ok";
   var updateNotice = "";
+  /* technical reason of the last saving problem ("HTTP 409 · code"); empty = no answer from the server */
+  var techDetail = "";
+  var lastDetail = "";
   var stream = null;
   var streamTimer = null;
   var streamFailures = 0;
@@ -250,14 +253,14 @@
     if (status === "offline") {
       return translate(
         "sync.offline",
-        "Saving to file unavailable: changes are kept in the browser only."
+        "The changes could not be saved: they will not be available in other browsers."
       );
     }
 
     if (status === "refused") {
       return translate(
         "sync.refused",
-        "File not updated: the server refused an empty state."
+        "Changes rejected: the server did not accept the save."
       );
     }
 
@@ -279,10 +282,7 @@
     if (status === "noupdates") {
       return translate(
         "sync.noupdates",
-        "Automatic updates paused: the local server is not responding, so changes " +
-        "from other browsers do not arrive. Check that the local server (Service " +
-        "Webpage Stats task) is running and restart it if needed; the connection " +
-        "resumes by itself."
+        "Automatic updates paused: changes from other browsers are not synchronised."
       );
     }
 
@@ -316,6 +316,49 @@
 
   var lastText = "";
 
+  /*
+     Detail shown behind the info button of the notice: the technical reason
+     and, when useful, what to do. Only for the saving problems and for the
+     paused automatic update.
+  */
+  function detailText(status) {
+    var kind = statusText(status) ? status : updateNotice;
+    var tech = "";
+    var advice = "";
+
+    if (kind === "offline") {
+      tech = techDetail || translate("sync.detail.network", "connection to the local server failed.");
+      advice = translate(
+        "sync.advice.server",
+        "Check that the local server (Service Webpage Stats task) is running and restart it if needed."
+      );
+    }
+    else if (kind === "refused") {
+      tech = techDetail;
+      advice =
+        techDetail.indexOf("refused_empty_state") >= 0
+          ? translate(
+              "sync.advice.empty",
+              "The save contained no data, so the server kept the data already saved."
+            )
+          : "";
+    }
+    else if (kind === "noupdates") {
+      tech = translate("sync.detail.noresponse", "the local server is not responding.");
+      advice = translate(
+        "sync.advice.noupdates",
+        "Check that the local server (Service Webpage Stats task) is running and restart it if needed; the connection resumes by itself."
+      );
+    }
+    else {
+      return "";
+    }
+
+    return (
+      translate("sync.detail", "Detail") + ": " + (tech || "-") + (advice ? "\n" + advice : "")
+    );
+  }
+
   function isFramed() {
     return window.parent && window.parent !== window;
   }
@@ -323,7 +366,7 @@
   function postNotice() {
     try {
       window.parent.postMessage(
-        { type: "service-webpage-sync-notice", page: pageId, text: lastText },
+        { type: "service-webpage-sync-notice", page: pageId, text: lastText, detail: lastDetail },
         "*"
       );
     } catch (error) {
@@ -349,6 +392,7 @@
     */
     if (isFramed()) {
       lastText = text || "";
+      lastDetail = text ? detailText(status) : "";
 
       postNotice();
 
@@ -441,7 +485,7 @@
         }
 
         if (!response.ok) {
-          return { status: "offline" };
+          return { status: "offline", detail: "HTTP " + response.status };
         }
 
         return response.json().then(function (data) {
@@ -566,6 +610,12 @@
 
           if (response.status === 409) {
             return response.json().then(function (info) {
+              techDetail =
+                "HTTP 409" +
+                (info && typeof info.error === "string" && /^[a-z_]{1,40}$/.test(info.error)
+                  ? " · " + info.error
+                  : "");
+
               if (info && info.error === "revision_conflict") {
                 setStatus("conflict");
                 conflictState = true;
@@ -578,6 +628,7 @@
 
               return null;
             }).catch(function () {
+              techDetail = "HTTP 409";
               setStatus("refused");
 
               return null;
@@ -586,6 +637,7 @@
 
           if (response.status >= 400 && response.status < 500) {
             /* permanent refusal (invalid or too large): do not retry */
+            techDetail = "HTTP " + response.status;
             setStatus("refused");
 
             return null;
@@ -616,7 +668,9 @@
           });
         });
       })
-      .catch(function () {
+      .catch(function (error) {
+        techDetail =
+          error && /^HTTP \d{3}$/.test(String(error.message)) ? error.message : "";
         setStatus("offline");
 
         /* no timers in hidden tabs: resume() runs when the tab is visible */
@@ -1446,6 +1500,7 @@
         }
 
         if (remote.status === "offline") {
+          techDetail = remote.detail || "";
           setStatus("offline");
 
           if (!hasSynced) {
@@ -1527,6 +1582,7 @@
       })
       .catch(function () {
         try {
+          techDetail = "";
           setStatus("offline");
 
           if (!hasSynced) {
@@ -1553,6 +1609,13 @@
     init: init,
     repostNotice: function () {
       if (isFramed()) {
+        if (lastText) {
+          var current = statusText(currentStatus) || statusText(updateNotice);
+
+          lastText = current || lastText;
+          lastDetail = current ? detailText(currentStatus) : lastDetail;
+        }
+
         postNotice();
       }
     },
@@ -1562,4 +1625,11 @@
       return push(false);
     }
   };
+
+  /* A language change rewrites the text and the detail of the notice that is showing. */
+  if (window.I18N && typeof window.I18N.onChange === "function") {
+    window.I18N.onChange(function () {
+      window.FileSync.repostNotice();
+    });
+  }
 })();
